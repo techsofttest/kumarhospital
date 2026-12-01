@@ -42,7 +42,7 @@ const monthNames = [
 
 const dayNames = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
-const DEFAULT_DOCTOR = "Any Available Specialist 08:00 – 17:00 hrs";
+const DEFAULT_DOCTOR = "Any Available Specialist";
 
 const getImageUrl = (path?: string) => {
   if (!path) return "/placeholder.webp";
@@ -67,6 +67,7 @@ export function AppointmentBookingForm() {
 
   const menu: MenuCategory[] = layoutData?.menu ?? [];
   const doctor: Doctor[] = layoutData?.doctor ?? [];
+   const contact = layoutData?.contact ?? null;
 
   const [currentStep, setCurrentStep] = useState<1 | 2>(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -485,7 +486,7 @@ export function AppointmentBookingForm() {
                             <option value={DEFAULT_DOCTOR}>{DEFAULT_DOCTOR}</option>
                             {doctor.map((doc) => (
                               <option key={doc.id} value={doc.name}>
-                                {doc.name}
+                                {doc.name} ({doc.role})
                               </option>
                             ))}
                           </select>
@@ -820,14 +821,14 @@ export function AppointmentBookingForm() {
       {/* Prominent Call Now and WhatsApp Bar on Mobile */}
       <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-gray-300 p-3 flex gap-3">
         <a
-          href="tel:+919048178888"
+          href={`"tel:${contact?.phone}`}
           className="flex-1 flex items-center justify-center rounded-xl bg-[#061627] text-white py-3 px-4 text-xs font-semibold"
         >
           Call Now
         </a>
 
         <a
-          href="https://wa.me/919048178888?text=Hello%20Kumar%20Hospital,%20I%20would%20like%20to%20book%20an%20appointment."
+          href={`https://wa.me/${contact?.whatsapp}?text=Hello%20Kumar%20Hospital,%20I%20would%20like%20to%20book%20an%20appointment.`}
           target="_blank"
           rel="noopener noreferrer"
           className="flex-1 flex items-center justify-center rounded-xl bg-[#25D366] text-white py-3 px-4 text-xs font-semibold"
