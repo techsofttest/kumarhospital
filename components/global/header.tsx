@@ -168,35 +168,37 @@ export function Header() {
                     </div>
 
                     {/* Dropdown Menu */}
-                    <div
-                      className={`absolute top-full left-0 pt-3 z-50 transition-all duration-200 ${
-                        isOpen
-                          ? "block opacity-100"
-                          : "hidden group-hover:block group-hover:opacity-100"
-                      }`}
-                    >
-                      <div className="w-[270px] xl:w-[300px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-[20px] border border-gray-100 bg-white p-3 shadow-xl text-[#061627]">
-                        <ul className="space-y-1">
-                          {navItem.items!.map((subItem) => (
-                            <li key={subItem.label}>
-                              <Link
-                                href={subItem.href}
-                                onClick={() => setOpenDropdown(null)}
-                                className="group/item flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-medium !text-[#061627] hover:bg-[#F4F5F7] hover:!text-[#CD9E57] transition-all"
-                              >
-                                <span className="!text-[#061627] group-hover/item:!text-[#CD9E57]">
-                                  {subItem.label}
-                                </span>
-                                <ArrowUpRight
-                                  size={13}
-                                  className="text-gray-400 opacity-0 transition-all group-hover/item:opacity-100 group-hover/item:text-[#CD9E57] shrink-0"
-                                />
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
+{/* Dropdown Menu */}
+<div
+  className={`absolute top-full left-0 pt-3 z-50 transition-all duration-200 ${
+    isOpen
+      ? "block opacity-100"
+      : "hidden group-hover:block group-hover:opacity-100"
+  }`}
+>
+  <div className="w-[270px] xl:w-[300px] max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-100px)] overflow-y-auto overscroll-contain rounded-[20px] border border-gray-100 bg-white p-3 shadow-xl text-[#061627] scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
+    <ul className="space-y-1">
+      {navItem.items!.map((subItem) => (
+        <li key={subItem.label}>
+          <Link
+            href={subItem.href}
+            onClick={() => setOpenDropdown(null)}
+            className="group/item flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-medium !text-[#061627] hover:bg-[#F4F5F7] hover:!text-[#CD9E57] transition-all"
+          >
+            <span className="!text-[#061627] group-hover/item:!text-[#CD9E57]">
+              {subItem.label}
+            </span>
+
+            <ArrowUpRight
+              size={13}
+              className="text-gray-400 opacity-0 transition-all group-hover/item:opacity-100 group-hover/item:text-[#CD9E57] shrink-0"
+            />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>
                   </div>
                 );
               }
