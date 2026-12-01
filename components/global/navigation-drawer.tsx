@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { X, Phone, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLayoutData } from "@/context/LayoutContext";
 
 export const drawerMenuLinks = [
   { label: "Home", href: "/" },
@@ -24,6 +25,8 @@ interface NavigationDrawerProps {
 }
 
 export function NavigationDrawer({ isOpen, onClose }: NavigationDrawerProps) {
+    const { layoutData } = useLayoutData();
+    const contact= layoutData?.contact ?? null;
   // Prevent background scroll when drawer is open
   useEffect(() => {
     if (isOpen) {
@@ -104,10 +107,10 @@ export function NavigationDrawer({ isOpen, onClose }: NavigationDrawerProps) {
             <Phone size={13} className="text-[#CD9E57]" />
             <span>Emergency / OPD: </span>
             <a
-              href="tel:+919048178888"
+              href={`tel:${contact?.phone}`}
               className="font-semibold text-[#061627] hover:text-[#CD9E57] transition-colors"
             >
-              +91 90481 78888
+              {contact?.phone}
             </a>
           </div>
         </div>
