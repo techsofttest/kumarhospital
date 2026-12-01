@@ -8,9 +8,8 @@ import { Plus, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NavigationDrawer } from "@/components/global/navigation-drawer";
 import { HamburgerButton } from "@/components/global/hamburger-button";
-import {useLayoutData} from '@/context/LayoutContext';
+import { useLayoutData } from "@/context/LayoutContext";
 
-export function Header() {
 type MenuItem = {
   label: string;
   href: string;
@@ -22,23 +21,27 @@ type MenuCategory = {
   items?: MenuItem[];
 };
 
-const { layoutData } = useLayoutData();
+export function Header() {
+  const { layoutData } = useLayoutData();
+  const menu: MenuCategory[] = layoutData?.menu ?? [];
 
-const menu: MenuCategory[] = layoutData?.menu ?? [];
+  const navLinks: MenuCategory[] = [
+    ...menu,
+    { label: "Our Doctors", href: "/doctors" },
+    { label: "Services", href: "/services" },
+    { label: "Facilities", href: "/facilities" },
+  ];
 
-const navLinks: MenuCategory[] = [
-  ...menu,
-  { label: "Our Doctors", href: "/doctors" },
-  { label: "Services", href: "/services" },
-  { label: "Facilities", href: "/facilities" },
-];
-const pathname = usePathname();
+  const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
 
   const isDetailPage =
-    (pathname?.startsWith("/services/") && pathname.split("/").filter(Boolean).length === 2) ||
-    (pathname?.startsWith("/treatments/") && pathname.split("/").filter(Boolean).length === 2);
+    (pathname?.startsWith("/services/") &&
+      pathname.split("/").filter(Boolean).length === 2) ||
+    (pathname?.startsWith("/treatments/") &&
+      pathname.split("/").filter(Boolean).length === 2);
 
   // Header should render with solid white background if scrolled OR on detail pages
   const isWhiteBg = isScrolled || isDetailPage;
@@ -53,17 +56,23 @@ const pathname = usePathname();
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    setOpenDropdown(null);
+    setIsDrawerOpen(false);
+  }, [pathname]);
+
   return (
     <>
       <header
-        className={`fixed left-0 right-0 top-0 z-50 transition-all duration-300 ${isWhiteBg
-          ? "bg-white text-[#061627] backdrop-blur-md border-b border-gray-200/80 shadow-xs"
-          : "bg-gradient-to-b from-black/80 via-black/40 to-transparent text-white"
-          }`}
+        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+          isWhiteBg
+            ? "bg-white text-[#061627] backdrop-blur-md border-b border-gray-200/80 shadow-xs"
+            : "bg-gradient-to-b from-black/80 via-black/40 to-transparent text-white"
+        }`}
       >
-        <div className="relative mx-auto flex h-[74px] max-w-[1440px] items-center justify-between px-6 sm:px-12 lg:px-20 xl:px-24">
+        <div className="relative mx-auto flex h-[68px] sm:h-[74px] w-full max-w-[1440px] items-center justify-between gap-2 sm:gap-4 px-4 sm:px-6 lg:px-10 xl:px-20">
           {/* Left: Overlapping Vertical Logo with White Banner Shape */}
-          <div className="relative z-30 shrink-0">
+            <div className="relative z-30 shrink-0">
             <Link
               href="/"
               className="group absolute -top-9 left-0 flex h-[142px] w-[130px] sm:w-[144px] flex-col items-center justify-start transition-transform hover:scale-[1.02]"
@@ -102,43 +111,85 @@ const pathname = usePathname();
             <div className="w-[130px] sm:w-[144px]" />
           </div>
 
-          {/* Center: Desktop Navigation with Dropdowns */}
-          <nav className="hidden lg:flex items-center gap-7">
+
+          {/* Center: Desktop Navigation with Dropdowns (single-line on lg+) */}
+          <nav
+            aria-label="Primary Navigation"
+            className="hidden lg:flex items-center justify-center gap-3 xl:gap-6 min-w-0 flex-1 overflow-x-clip"
+          >
             {navLinks.map((navItem) => {
-              if (navItem.items) {
+              const hasSubItems = Boolean(navItem.items && navItem.items.length > 0);
+              const isOpen = openDropdown === navItem.label;
+
+              if (hasSubItems) {
                 return (
-                  <div key={navItem.label} className="relative group py-2">
-                    <Link
-                      href={navItem.href}
-                      className={`flex items-center gap-1.5 text-[13.5px] font-medium transition-colors ${isWhiteBg
-                        ? "text-[#4B5563] group-hover:text-[#061627]"
-                        : "text-white/85 group-hover:text-white"
+                  <div
+                    key={navItem.label}
+                    className="relative group py-2 shrink-0"
+                    onMouseEnter={() => setOpenDropdown(navItem.label)}
+                    onMouseLeave={() =>
+                      setOpenDropdown((prev) => (prev === navItem.label ? null : prev))
+                    }
+                  >
+                    <div className="flex items-center gap-1">
+                      <Link
+                        href={navItem.href}
+                        className={`text-[12.5px] xl:text-[13.5px] font-medium whitespace-nowrap transition-colors ${
+                          isWhiteBg
+                            ? "text-[#4B5563] hover:text-[#061627]"
+                            : "text-white/85 hover:text-white"
                         }`}
-                    >
-                      <span>{navItem.label}</span>
-                      <Plus
-                        size={14}
-                        strokeWidth={3}
-                        className={`transition-transform duration-300 group-hover:rotate-45 ${isWhiteBg ? "text-[#4B5563]" : "text-white"
+                      >
+                        {navItem.label}
+                      </Link>
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        aria-label={`Toggle ${navItem.label} menu`}
+                        onClick={() =>
+                          setOpenDropdown((prev) =>
+                            prev === navItem.label ? null : navItem.label
+                          )
+                        }
+                        className={`inline-flex items-center justify-center p-0.5 transition-colors ${
+                          isWhiteBg
+                            ? "text-[#4B5563] hover:text-[#061627]"
+                            : "text-white/85 hover:text-white"
+                        }`}
+                      >
+                        <Plus
+                          size={14}
+                          strokeWidth={3}
+                          className={`transition-transform duration-300 ${
+                            isOpen ? "rotate-45" : "group-hover:rotate-45"
                           }`}
-                      />
-                    </Link>
+                        />
+                      </button>
+                    </div>
 
-                    {/* Mega Dropdown Menu */}
-                    <div className="absolute top-full left-0 hidden group-hover:block pt-3 z-50 animate-in fade-in-0 duration-200">
-                      <div className="w-[300px] overflow-hidden rounded-[20px] border border-gray-100 bg-white p-3 shadow-xl text-[#061627]">
-
+                    {/* Dropdown Menu */}
+                    <div
+                      className={`absolute top-full left-0 pt-3 z-50 transition-all duration-200 ${
+                        isOpen
+                          ? "block opacity-100"
+                          : "hidden group-hover:block group-hover:opacity-100"
+                      }`}
+                    >
+                      <div className="w-[270px] xl:w-[300px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-[20px] border border-gray-100 bg-white p-3 shadow-xl text-[#061627]">
                         <ul className="space-y-1">
-                          {navItem.items.map((subItem) => (
+                          {navItem.items!.map((subItem) => (
                             <li key={subItem.label}>
                               <Link
                                 href={subItem.href}
+                                onClick={() => setOpenDropdown(null)}
                                 className="group/item flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-medium !text-[#061627] hover:bg-[#F4F5F7] hover:!text-[#CD9E57] transition-all"
                               >
-                                <span className="!text-[#061627] group-hover/item:!text-[#CD9E57]">{subItem.label}</span>
+                                <span className="!text-[#061627] group-hover/item:!text-[#CD9E57]">
+                                  {subItem.label}
+                                </span>
                                 <ArrowUpRight
                                   size={13}
-                                  className="text-gray-400 opacity-0 transition-all group-hover/item:opacity-100 group-hover/item:text-[#CD9E57]"
+                                  className="text-gray-400 opacity-0 transition-all group-hover/item:opacity-100 group-hover/item:text-[#CD9E57] shrink-0"
                                 />
                               </Link>
                             </li>
@@ -154,10 +205,11 @@ const pathname = usePathname();
                 <Link
                   key={navItem.label}
                   href={navItem.href}
-                  className={`flex items-center gap-1.5 text-[13.5px] font-medium transition-colors ${isWhiteBg
-                    ? "text-[#4B5563] hover:text-[#061627]"
-                    : "text-white/85 hover:text-white"
-                    }`}
+                  className={`flex items-center text-[12.5px] xl:text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                    isWhiteBg
+                      ? "text-[#4B5563] hover:text-[#061627]"
+                      : "text-white/85 hover:text-white"
+                  }`}
                 >
                   <span>{navItem.label}</span>
                 </Link>
@@ -166,15 +218,15 @@ const pathname = usePathname();
           </nav>
 
           {/* Right: Book Appointment Button + Animated Hamburger Button */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <Button
               href="/book-appointment"
               variant={isWhiteBg ? "primary" : "white"}
               size="small"
-              className="transition-all duration-300"
+              className="whitespace-nowrap text-xs sm:text-sm transition-all duration-300"
             >
-              <span className="hidden sm:inline">Book an Appointment</span>
-              <span className="sm:hidden">Book</span>
+              <span className="hidden md:inline">Book an Appointment</span>
+              <span className="md:hidden">Book</span>
             </Button>
 
             {/* Animated Hamburger Button without box container */}
