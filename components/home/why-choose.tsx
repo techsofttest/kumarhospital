@@ -3,28 +3,6 @@ import { SectionLabel } from "@/components/ui/section-label";
 import { Button } from "@/components/ui/button";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 
-const reasons = [
-  {
-    icon: Stethoscope,
-    title: "Specialist supervision",
-    text: "Rehabilitation and treatment plans guided by qualified specialists.",
-  },
-  {
-    icon: Activity,
-    title: "Comprehensive care",
-    text: "Medical consultation, therapy and advanced treatment options in one ecosystem.",
-  },
-  {
-    icon: Zap,
-    title: "Modern technology",
-    text: "Advanced systems including robotic gait training, IDD and laser therapy.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Affordable approach",
-    text: "World-class rehabilitation and pain care with accessibility in mind.",
-  },
-];
 interface Dataprops{
 
     title:string;

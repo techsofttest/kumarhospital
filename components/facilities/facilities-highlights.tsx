@@ -10,21 +10,6 @@ export function FacilitiesHighlights({stat}:{stat:any[]}) {
             <div className="text-[#CD9E57] shrink-0  [&_svg]:h-10 [&_svg]:w-10"  dangerouslySetInnerHTML={{__html:stat.icon}} />
             <span className="text-sm font-semibold text-[#061627]">{stat.title}</span>
           </div>))}
-
-          {/* <div className="flex items-center gap-3.5">
-            <Cpu size={32} className="text-[#CD9E57] shrink-0" />
-            <span className="text-sm font-semibold text-[#061627]">Robotic Gait & Biofeedback</span>
-          </div>
-
-          <div className="flex items-center gap-3.5">
-            <Shield size={32} className="text-[#CD9E57] shrink-0" />
-            <span className="text-sm font-semibold text-[#061627]">Infection-Safe Protocols</span>
-          </div>
-
-          <div className="flex items-center gap-3.5">
-            <Users size={32} className="text-[#CD9E57] shrink-0" />
-            <span className="text-sm font-semibold text-[#061627]">Caregiver Friendly Suites</span>
-          </div> */}
         </div>
       </div>
     </section>

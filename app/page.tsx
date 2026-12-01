@@ -85,7 +85,8 @@ interface Dataprops{
     image:string,
   }[];
      treatment:{
-    title:string;
+    slug:string;
+      title:string;
     content:string;
     icon:string;
   }[];

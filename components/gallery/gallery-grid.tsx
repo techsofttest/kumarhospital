@@ -15,7 +15,7 @@ export interface GalleryItem {
 
 export const galleryImages: GalleryItem[] = [
   {
-    image: "/home-hero/Guided Steps in a Rehab Clinic.png",
+    image: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1000&q=80",
     name: "Physiotherapy & Gait Training Arena",
     date: "12 Oct 2025",
     category: "Rehabilitation",
@@ -25,49 +25,7 @@ export const galleryImages: GalleryItem[] = [
     name: "Robotic Gait Exoskeleton System",
     date: "28 Sep 2025",
     category: "Technology",
-  },
-  // {
-  //   src: "/categories/3d-render-male-figure-leaning-with-spine-highlighted.jpg",
-  //   title: "IDD Spinal Decompression Unit",
-  //   date: "15 Aug 2025",
-  //   category: "Spine Care",
-  // },
-  // {
-  //   src: "/home-hero/Gentle Neck Stretch in a Sunlit Clinic.png",
-  //   title: "Cervical & Posture Clinic Consultation",
-  //   date: "04 Jul 2025",
-  //   category: "Clinical Care",
-  // },
-  // {
-  //   src: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1000&q=80",
-  //   title: "Barrier-Free Inpatient Accessible Suite",
-  //   date: "20 Jun 2025",
-  //   category: "Inpatient Rooms",
-  // },
-  // {
-  //   src: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1000&q=80",
-  //   title: "Multidisciplinary Rehabilitation Gym",
-  //   date: "11 May 2025",
-  //   category: "Rehabilitation",
-  // },
-  // {
-  //   src: "https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=1000&q=80",
-  //   title: "Class IV High-Intensity Laser Console",
-  //   date: "18 Apr 2025",
-  //   category: "Technology",
-  // },
-  // {
-  //   src: "/categories/Neural Pathways in Focus.png",
-  //   title: "Neuro-Muscular Relearning Chamber",
-  //   date: "02 Mar 2025",
-  //   category: "Neurology",
-  // },
-  // {
-  //   src: "/categories/brain-spine-design.jpg",
-  //   title: "Spine & Neurological Biomechanical Lab",
-  //   date: "14 Feb 2025",
-  //   category: "Clinical Care",
-  // },
+  }
 ];
 
 const categories = ["All", "Rehabilitation", "Technology", "Inpatient Rooms", "Clinical Care"];

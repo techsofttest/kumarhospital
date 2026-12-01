@@ -4,7 +4,6 @@ import { cache, Suspense } from "react";
 import { Header } from "@/components/global/header";
 import { Footer } from "@/components/global/footer";
 import { AppointmentCta } from "@/components/home/appointment-cta";
-import { treatmentsData } from "@/data/treatments";
 import { TreatmentHeaderBar } from "@/components/treatments/treatment-header-bar";
 import { TreatmentOverview } from "@/components/treatments/treatment-overview";
 import { TreatmentSidebar } from "@/components/treatments/treatment-sidebar";

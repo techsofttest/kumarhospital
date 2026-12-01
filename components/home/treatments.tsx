@@ -9,45 +9,7 @@ import {
 } from "lucide-react";
 import { SectionLabel } from "@/components/ui/section-label";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
-
-export const treatment = [
-  {
-    icon: Dumbbell,
-    title: "Physiotherapy",
-    description:
-      "Targeted movement and strengthening programmes designed around individual recovery goals.",
-  },
-  {
-    icon: Brain,
-    title: "Neuro Rehabilitation",
-    description:
-      "Specialist rehabilitation programmes for patients recovering from stroke and neurological conditions.",
-  },
-  {
-    icon: Zap,
-    title: "Robotic Gait Training",
-    description:
-      "Technology-assisted gait training to support safer and more purposeful movement recovery.",
-  },
-  {
-    icon: Activity,
-    title: "IDD Therapy",
-    description:
-      "Advanced Intervertebral Differential Dynamics therapy for selected back and neck pain conditions.",
-  },
-  {
-    icon: Syringe,
-    title: "Prolotherapy & PRP",
-    description:
-      "Regenerative and injection-based treatment options for selected musculoskeletal conditions.",
-  },
-  {
-    icon: HeartPulse,
-    title: "Laser Therapy",
-    description:
-      "Modern laser systems incorporated into personalised pain-management protocols.",
-  },
-];
+import Link from "next/link";
 
 export function Treatments({treatments}:{treatments:any[]}) {
   return (
@@ -83,10 +45,10 @@ export function Treatments({treatments}:{treatments:any[]}) {
                 </div>
 
                 <div className="mt-5 flex items-center justify-between pt-3 border-t border-gray-100">
-                  <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[#061627] group-hover:text-[#B88942] transition-colors">
+                  <Link href={treatment.slug} className="flex items-center gap-1.5 text-[13px] font-semibold text-[#061627] group-hover:text-[#B88942] transition-colors">
                     <span>Learn more</span>
                     <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
-                  </div>
+                  </Link>
                   {/* <Icon size={36} strokeWidth={1.6} className="text-[#B88942]" /> */}
                 </div>
               </ScrollReveal>

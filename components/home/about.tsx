@@ -32,7 +32,7 @@ export function About({about}:{about:any}) {
             <div className="max-w-[580px] text-3xl font-medium font-[family-name:var(--font-heading)] leading-tight tracking-[-0.03em] sm:text-4xl lg:text-5xl text-white" dangerouslySetInnerHTML={{__html:about?.sub ?? ""}}/>
 
             <div className="mt-8">
-              <Button href="#contact" variant="primary" size="normal">
+              <Button href="/about" variant="primary" size="normal">
                 Know More
               </Button>
             </div>
