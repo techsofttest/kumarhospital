@@ -40,6 +40,7 @@ type Doctor = {
   experience: string;
   role: string;
   time: string;
+  days:string;
 };
 interface LayoutResponse {
   contact: Contact | null;

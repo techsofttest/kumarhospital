@@ -163,7 +163,7 @@ export function Testimonials({testimony}:{testimony:any[]}) {
           </div>
           {/* Bottom Center: View All Button */}
           <div className="mt-8 flex justify-center">
-            <Button href="#appointment" variant="primary" size="normal">
+            <Button href="/testimonials" variant="primary" size="normal">
               View All Reviews
             </Button>
           </div>

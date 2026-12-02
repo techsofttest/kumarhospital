@@ -10,9 +10,34 @@ type Doctor = {
   experience: string;
   role: string;
   time: string;
+  days: string;
 };
 
 const DEFAULT_DOCTOR = "";
+
+const DAY_NAME_TO_INDEX: Record<string, number> = {
+  sun: 0,
+  sunday: 0,
+  mon: 1,
+  monday: 1,
+  tue: 2,
+  tues: 2,
+  tuesday: 2,
+  wed: 3,
+  weds: 3,
+  wednesday: 3,
+  wewednesday: 3,
+  thu: 4,
+  thur: 4,
+  thurs: 4,
+  thursday: 4,
+  fri: 5,
+  friday: 5,
+  sat: 6,
+  saturday: 6,
+};
+
+const INDEX_TO_SHORT_DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 const getLocalToday = () => {
   const now = new Date();
@@ -20,6 +45,62 @@ const getLocalToday = () => {
   const month = String(now.getMonth() + 1).padStart(2, "0");
   const day = String(now.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
+};
+
+const getDayIndexFromIsoDate = (isoDate: string): number | null => {
+  if (!isoDate) return null;
+  const parts = isoDate.split("-").map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+  const [year, month, day] = parts;
+  return new Date(year, month - 1, day).getDay();
+};
+
+const parseAllowedDays = (daysText?: string): Set<number> => {
+  const allowed = new Set<number>();
+  if (!daysText) return allowed;
+
+  const normalized = daysText
+    .toLowerCase()
+    .replace(/\bwewednesday\b/g, "wednesday")
+    .replace(/\b(and|&|\/)\b/g, ",");
+
+  // Handle ranges such as "mon - fri" or "monday to saturday"
+  const rangeRegex =
+    /\b(sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:s|nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?)\s*(?:-|–|—|to)\s*(sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:s|nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?)\b/g;
+
+  let match: RegExpExecArray | null;
+  while ((match = rangeRegex.exec(normalized)) !== null) {
+    const startIdx = DAY_NAME_TO_INDEX[match[1]];
+    const endIdx = DAY_NAME_TO_INDEX[match[2]];
+    if (startIdx !== undefined && endIdx !== undefined) {
+      let current = startIdx;
+      allowed.add(current);
+      while (current !== endIdx) {
+        current = (current + 1) % 7;
+        allowed.add(current);
+      }
+    }
+  }
+
+  // Handle individual day tokens
+  const tokenRegex =
+    /\b(sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:s|nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?)\b/g;
+  while ((match = tokenRegex.exec(normalized)) !== null) {
+    const idx = DAY_NAME_TO_INDEX[match[1]];
+    if (idx !== undefined) {
+      allowed.add(idx);
+    }
+  }
+
+  return allowed;
+};
+
+const formatAllowedDaysLabel = (allowedDays: Set<number>, rawDays?: string) => {
+  if (allowedDays.size === 0) return rawDays || "Not specified";
+  return Array.from(allowedDays)
+    .sort((a, b) => a - b)
+    .map((idx) => INDEX_TO_SHORT_DAY[idx])
+    .join(", ");
 };
 
 export function AppointmentBookingForm() {
@@ -46,32 +127,64 @@ export function AppointmentBookingForm() {
 
   const today = getLocalToday();
 
+  const activeDoctor = doctors.find((doc) => doc.name === formData.doctor);
+  const allowedDays = activeDoctor
+    ? parseAllowedDays(activeDoctor.days)
+    : new Set<number>();
+
+  const selectedDayIndex = getDayIndexFromIsoDate(formData.appointment_date);
+  const isSelectedDayAllowed =
+    !activeDoctor ||
+    !formData.appointment_date ||
+    allowedDays.size === 0 ||
+    (selectedDayIndex !== null && allowedDays.has(selectedDayIndex));
+
   const handleChange = (
     e: React.ChangeEvent<
       HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
     >
   ) => {
     const { name, value } = e.target;
+    let nextError = "";
 
     setFormData((prev) => {
       const updated = { ...prev, [name]: value };
 
       if (name === "doctor") {
         updated.appointment_time = "";
+        const nextDoc = doctors.find((doc) => doc.name === value);
+        const nextAllowed = nextDoc ? parseAllowedDays(nextDoc.days) : new Set<number>();
+        const currentDayIdx = getDayIndexFromIsoDate(prev.appointment_date);
+
+        if (
+          prev.appointment_date &&
+          nextAllowed.size > 0 &&
+          currentDayIdx !== null &&
+          !nextAllowed.has(currentDayIdx)
+        ) {
+          updated.appointment_date = "";
+        }
       }
 
-      // Clear selected time if user switches date to today and selected slot is already in the past
-      if (
-        name === "appointment_date" &&
-        value === today &&
-        updated.appointment_time
-      ) {
-        const [hour, minute] = updated.appointment_time.split(":").map(Number);
-        const now = new Date();
-        const currentMinutes = now.getHours() * 60 + now.getMinutes();
+      if (name === "appointment_date") {
+        updated.appointment_time = "";
+        const currentDoc = doctors.find((doc) => doc.name === updated.doctor);
+        const currentAllowed = currentDoc
+          ? parseAllowedDays(currentDoc.days)
+          : new Set<number>();
+        const dayIdx = getDayIndexFromIsoDate(value);
 
-        if (hour * 60 + minute <= currentMinutes) {
-          updated.appointment_time = "";
+        if (
+          currentDoc &&
+          value &&
+          currentAllowed.size > 0 &&
+          dayIdx !== null &&
+          !currentAllowed.has(dayIdx)
+        ) {
+          nextError = `${currentDoc.name} is only available on ${formatAllowedDaysLabel(
+            currentAllowed,
+            currentDoc.days
+          )}.`;
         }
       }
 
@@ -96,7 +209,7 @@ export function AppointmentBookingForm() {
       return updated;
     });
 
-    setError("");
+    setError(nextError);
   };
 
   const generateTimeSlots = (timeRange: string, selectedDate: string) => {
@@ -117,7 +230,6 @@ export function AppointmentBookingForm() {
     const slots: string[] = [];
 
     for (let time = start; time <= end; time += 15) {
-      // Remove past/current slots when booking for today
       if (isToday && time <= currentMinutes) {
         continue;
       }
@@ -133,21 +245,35 @@ export function AppointmentBookingForm() {
     return slots;
   };
 
-  const activeDoctor = doctors.find((doc) => doc.name === formData.doctor);
-
-  const timeSlots = activeDoctor
-    ? generateTimeSlots(activeDoctor.time, formData.appointment_date)
-    : [];
+  const timeSlots =
+    activeDoctor && formData.appointment_date && isSelectedDayAllowed
+      ? generateTimeSlots(activeDoctor.time, formData.appointment_date)
+      : [];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!activeDoctor) {
+      setError("Please select a preferred doctor.");
+      return;
+    }
+
+    if (!isSelectedDayAllowed) {
+      setError(
+        `${activeDoctor.name} is only available on ${formatAllowedDaysLabel(
+          allowedDays,
+          activeDoctor.days
+        )}.`
+      );
+      return;
+    }
 
     if (!formData.appointment_time) {
       setError("Please select an appointment time.");
       return;
     }
 
-    if (!activeDoctor || !timeSlots.includes(formData.appointment_time)) {
+    if (!timeSlots.includes(formData.appointment_time)) {
       setError("Please select a valid time slot for the selected doctor.");
       return;
     }
@@ -271,7 +397,6 @@ export function AppointmentBookingForm() {
         </div>
 
         <div className="rounded-2xl border border-gray-200 bg-[#F4F5F7] p-5 sm:p-9">
-
           <form onSubmit={handleSubmit} className="space-y-7">
             {/* Patient Information */}
             <div>
@@ -388,9 +513,10 @@ export function AppointmentBookingForm() {
                     ))}
                   </select>
                   {activeDoctor && (
-                    <p className="mt-2 text-xs font-medium text-[#CD9E57]">
-                      Available Time: {activeDoctor.time}
-                    </p>
+                    <div className="mt-2 space-y-0.5 text-xs font-medium text-[#CD9E57]">
+                      <p>Available Days: {activeDoctor.days}</p>
+                      <p>Available Time: {activeDoctor.time}</p>
+                    </div>
                   )}
                 </div>
 
@@ -406,6 +532,14 @@ export function AppointmentBookingForm() {
                     onChange={handleChange}
                     className={inputClass}
                   />
+                  {activeDoctor && allowedDays.size > 0 && (
+                    <p className="mt-2 text-xs text-gray-600">
+                      Allowed days:{" "}
+                      <span className="font-semibold text-[#061627]">
+                        {formatAllowedDaysLabel(allowedDays, activeDoctor.days)}
+                      </span>
+                    </p>
+                  )}
                 </div>
 
                 <div className="sm:col-span-2">
@@ -416,6 +550,20 @@ export function AppointmentBookingForm() {
                   {!activeDoctor ? (
                     <p className="text-sm text-gray-500">
                       Please select a doctor to view available time slots.
+                    </p>
+                  ) : !formData.appointment_date ? (
+                    <p className="text-sm text-gray-500">
+                      Please select an appointment date to view available time
+                      slots.
+                    </p>
+                  ) : !isSelectedDayAllowed ? (
+                    <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                      {activeDoctor.name} does not consult on this day.
+                      Available on{" "}
+                      <span className="font-semibold">
+                        {formatAllowedDaysLabel(allowedDays, activeDoctor.days)}
+                      </span>
+                      .
                     </p>
                   ) : timeSlots.length === 0 ? (
                     <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
@@ -483,10 +631,10 @@ export function AppointmentBookingForm() {
             {/* Submit */}
             <div className="pt-2">
               {error && (
-            <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-              {error}
-            </div>
-          )}
+                <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                  {error}
+                </div>
+              )}
               <Button
                 type="submit"
                 disabled={isSubmitting}
