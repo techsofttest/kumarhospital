@@ -70,19 +70,24 @@ export function Header() {
             : "bg-gradient-to-b from-black/80 via-black/40 to-transparent text-white"
         }`}
       >
-        <div className="relative mx-auto flex h-[68px] sm:h-[74px] w-full max-w-[1440px] items-center justify-between gap-2 sm:gap-4 px-4 sm:px-6 lg:px-10 xl:px-20">
+        <div className="relative mx-auto flex h-[64px] sm:h-[70px] lg:h-[74px] w-full max-w-[1440px] items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 lg:px-10 xl:px-20">
           {/* Left: Overlapping Vertical Logo with White Banner Shape */}
-            <div className="relative z-30 shrink-0">
+          <div className="relative z-30 shrink-0 self-start">
             <Link
               href="/"
-              className="group absolute -top-9 left-0 flex h-[142px] w-[130px] sm:w-[144px] flex-col items-center justify-start transition-transform hover:scale-[1.02]"
+              aria-label="Kumar Hospital Home"
+              className={`group absolute top-0 left-0 flex flex-col items-center justify-start transition-all duration-300 hover:scale-[1.02] w-[96px] sm:w-[124px] lg:w-[144px] ${
+                isScrolled
+                  ? "h-[84px] sm:h-[108px] lg:h-[132px]"
+                  : "h-[94px] sm:h-[118px] lg:h-[142px]"
+              }`}
             >
               {/* White background shape with chevron/ribbon bottom */}
-              <div className="absolute inset-0 bg-white [clip-path:polygon(0_0,100%_0,100%_calc(100%-14px),50%_100%,0_calc(100%-14px))]" />
+              <div className="absolute inset-0 bg-white [clip-path:polygon(0_0,100%_0,100%_calc(100%-10px),50%_100%,0_calc(100%-10px))] sm:[clip-path:polygon(0_0,100%_0,100%_calc(100%-14px),50%_100%,0_calc(100%-14px))]" />
 
               {/* Bottom V-edge border line only */}
               <svg
-                className="absolute inset-x-0 bottom-0 w-full h-[15px] pointer-events-none z-10"
+                className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[11px] sm:h-[15px] w-full"
                 viewBox="0 0 100 15"
                 preserveAspectRatio="none"
               >
@@ -95,30 +100,34 @@ export function Header() {
                 />
               </svg>
 
-              <div className="relative z-10 flex h-[120px] w-full items-center justify-center pt-2 px-1">
+              {/* Inner logo container scales smoothly inside the ribbon and clears bottom notch */}
+              <div className="relative z-10 flex h-full w-full items-center justify-center px-2 pt-1.5 pb-3.5 sm:px-2.5 sm:pt-2 sm:pb-5">
                 <div className="relative h-full w-full">
                   <Image
                     src="/logo/logo.png"
                     alt="Kumar Hospital"
                     fill
                     priority
-                    className="object-contain object-center scale-110"
+                    sizes="(max-width: 640px) 96px, (max-width: 1024px) 124px, 144px"
+                    className="object-contain object-center"
                   />
                 </div>
               </div>
             </Link>
-            {/* Spacer to reserve room for logo width */}
-            <div className="w-[130px] sm:w-[144px]" />
-          </div>
 
+            {/* Spacer to reserve room for logo width */}
+            <div className="w-[96px] sm:w-[124px] lg:w-[144px]" />
+          </div>
 
           {/* Center: Desktop Navigation with Dropdowns (single-line on lg+) */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden lg:flex items-center justify-center gap-3 xl:gap-6 min-w-0 flex-1 overflow-x-clip"
+            className="hidden lg:flex items-center justify-center gap-3 xl:gap-6 min-w-0 flex-1"
           >
             {navLinks.map((navItem) => {
-              const hasSubItems = Boolean(navItem.items && navItem.items.length > 0);
+              const hasSubItems = Boolean(
+                navItem.items && navItem.items.length > 0
+              );
               const isOpen = openDropdown === navItem.label;
 
               if (hasSubItems) {
@@ -128,7 +137,9 @@ export function Header() {
                     className="relative group py-2 shrink-0"
                     onMouseEnter={() => setOpenDropdown(navItem.label)}
                     onMouseLeave={() =>
-                      setOpenDropdown((prev) => (prev === navItem.label ? null : prev))
+                      setOpenDropdown((prev) =>
+                        prev === navItem.label ? null : prev
+                      )
                     }
                   >
                     <div className="flex items-center gap-1">
@@ -168,37 +179,36 @@ export function Header() {
                     </div>
 
                     {/* Dropdown Menu */}
-{/* Dropdown Menu */}
-<div
-  className={`absolute top-full left-0 pt-3 z-50 transition-all duration-200 ${
-    isOpen
-      ? "block opacity-100"
-      : "hidden group-hover:block group-hover:opacity-100"
-  }`}
->
-  <div className="w-[270px] xl:w-[300px] max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-100px)] overflow-y-auto overscroll-contain rounded-[20px] border border-gray-100 bg-white p-3 shadow-xl text-[#061627] scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
-    <ul className="space-y-1">
-      {navItem.items!.map((subItem) => (
-        <li key={subItem.label}>
-          <Link
-            href={`/services${subItem.href}`}
-            onClick={() => setOpenDropdown(null)}
-            className="group/item flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-medium !text-[#061627] hover:bg-[#F4F5F7] hover:!text-[#CD9E57] transition-all"
-          >
-            <span className="!text-[#061627] group-hover/item:!text-[#CD9E57]">
-              {subItem.label}
-            </span>
+                    <div
+                      className={`absolute top-full left-0 pt-3 z-50 transition-all duration-200 ${
+                        isOpen
+                          ? "block opacity-100"
+                          : "hidden group-hover:block group-hover:opacity-100"
+                      }`}
+                    >
+                      <div className="w-[270px] xl:w-[300px] max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-100px)] overflow-y-auto overscroll-contain rounded-[20px] border border-gray-100 bg-white p-3 shadow-xl text-[#061627] scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
+                        <ul className="space-y-1">
+                          {navItem.items!.map((subItem) => (
+                            <li key={subItem.label}>
+                              <Link
+                                href={`/services${subItem.href}`}
+                                onClick={() => setOpenDropdown(null)}
+                                className="group/item flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-medium !text-[#061627] hover:bg-[#F4F5F7] hover:!text-[#CD9E57] transition-all"
+                              >
+                                <span className="!text-[#061627] group-hover/item:!text-[#CD9E57]">
+                                  {subItem.label}
+                                </span>
 
-            <ArrowUpRight
-              size={13}
-              className="text-gray-400 opacity-0 transition-all group-hover/item:opacity-100 group-hover/item:text-[#CD9E57] shrink-0"
-            />
-          </Link>
-        </li>
-      ))}
-    </ul>
-  </div>
-</div>
+                                <ArrowUpRight
+                                  size={13}
+                                  className="text-gray-400 opacity-0 transition-all group-hover/item:opacity-100 group-hover/item:text-[#CD9E57] shrink-0"
+                                />
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
                   </div>
                 );
               }
@@ -220,18 +230,17 @@ export function Header() {
           </nav>
 
           {/* Right: Book Appointment Button + Animated Hamburger Button */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <Button
               href="/book-appointment"
               variant={isWhiteBg ? "primary" : "white"}
               size="small"
-              className="whitespace-nowrap text-xs sm:text-sm transition-all duration-300"
+              className="whitespace-nowrap px-3 sm:px-4 text-xs sm:text-sm transition-all duration-300"
             >
               <span className="hidden md:inline">Book an Appointment</span>
               <span className="md:hidden">Book</span>
             </Button>
 
-            {/* Animated Hamburger Button without box container */}
             <HamburgerButton
               isOpen={isDrawerOpen}
               isScrolled={isWhiteBg}
