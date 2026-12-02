@@ -271,11 +271,6 @@ export function AppointmentBookingForm() {
         </div>
 
         <div className="rounded-2xl border border-gray-200 bg-[#F4F5F7] p-5 sm:p-9">
-          {error && (
-            <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-              {error}
-            </div>
-          )}
 
           <form onSubmit={handleSubmit} className="space-y-7">
             {/* Patient Information */}
@@ -487,6 +482,11 @@ export function AppointmentBookingForm() {
 
             {/* Submit */}
             <div className="pt-2">
+              {error && (
+            <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              {error}
+            </div>
+          )}
               <Button
                 type="submit"
                 disabled={isSubmitting}

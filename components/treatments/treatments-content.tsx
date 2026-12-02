@@ -12,6 +12,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 
+export interface TreatmentItem {
+  slug: string;
+  title: string;
+  category?: string | null;
+  image: string;
+  content?: string | null;
+}
+
 export const detailedTreatments = [
   {
     id: "stroke-rehab",
@@ -41,7 +49,8 @@ export const detailedTreatments = [
       "Real-time sensorised biomechanical feedback",
       "Reduced therapist fatigue with heightened precision",
     ],
-    image: "https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?auto=format&fit=crop&w=800&q=80",
+    image:
+      "https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?auto=format&fit=crop&w=800&q=80",
   },
   {
     id: "idd-therapy",
@@ -86,7 +95,8 @@ export const detailedTreatments = [
       "Soft tissue and tendon injury repair",
       "Completely painless and non-invasive procedure",
     ],
-    image: "https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=800&q=80",
+    image:
+      "https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=800&q=80",
   },
   {
     id: "prp-therapy",
@@ -105,21 +115,18 @@ export const detailedTreatments = [
   },
 ];
 
-export function TreatmentsNav({treatment}:{treatment:any[]}) {
+export function TreatmentsNav({ treatment }: { treatment: TreatmentItem[] }) {
   return (
-    <section className="bg-[#F4F5F7] py-6 border-b border-gray-200/80 sticky z-30 backdrop-blur-md">
-      <div className="mx-auto max-w-[1440px] px-6 sm:px-12 lg:px-20 xl:px-24">
+    <section className="sticky top-16 sm:top-[74px] z-30 border-b border-gray-200/80 bg-[#F4F5F7]/95 py-3.5 sm:py-5 backdrop-blur-md">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 md:px-12 lg:px-20 xl:px-24">
         <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-1">
-          {/* <span className="text-xs font-bold uppercase tracking-wider text-[#061627] mr-2 shrink-0">
-            Jump To:
-          </span> */}
           {treatment.map((t) => (
             <a
               key={t.slug}
               href={`#${t.slug}`}
-              className="shrink-0 rounded-full bg-white border border-gray-200/90 px-3.5 py-1.5 text-xs font-semibold text-gray-700 hover:text-[#061627] hover:border-[#061627] transition-all"
+              className="shrink-0 rounded-full border border-gray-200/90 bg-white px-3.5 py-1.5 text-xs font-semibold text-gray-700 transition-all hover:border-[#061627] hover:text-[#061627]"
             >
-              {t.title.split("&")[0]}
+              {t.title.split("&")[0].trim()}
             </a>
           ))}
         </div>
@@ -128,11 +135,11 @@ export function TreatmentsNav({treatment}:{treatment:any[]}) {
   );
 }
 
-export function TreatmentsList({treatment}:{treatment:any[]}) {
+export function TreatmentsList({ treatment }: { treatment: TreatmentItem[] }) {
   return (
-    <section className="py-10 sm:py-16 md:py-20 bg-white">
+    <section className="bg-white py-10 sm:py-16 md:py-20">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-8 md:px-12 lg:px-20 xl:px-24">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-6 lg:gap-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 sm:gap-6 lg:gap-5">
           {treatment.map((item) => (
             <div
               key={item.slug}
@@ -146,38 +153,43 @@ export function TreatmentsList({treatment}:{treatment:any[]}) {
                     src={item.image}
                     alt={item.title}
                     fill
-                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw"
+                    sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 25vw"
                     className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                   />
-                  {item.category &&(<div className="absolute top-2 left-2 sm:top-3.5 sm:left-3.5 rounded-full bg-[#061627]/85 px-2 sm:px-3 py-0.5 sm:py-1 text-[9px] sm:text-[11px] font-semibold text-white backdrop-blur-xs max-w-[calc(100%-16px)] truncate">
-                    {item.category}
-                  </div>)}
+                  {item.category && (
+                    <div className="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 max-w-[calc(100%-24px)] truncate rounded-full bg-[#061627]/85 px-2.5 py-1 text-[10px] sm:text-[11px] font-semibold text-white backdrop-blur-xs">
+                      {item.category}
+                    </div>
+                  )}
                 </div>
 
                 {/* Content */}
-                <div className="p-3 sm:p-5 md:p-6">
-                  <h3 className="text-sm sm:text-lg md:text-xl font-semibold font-[family-name:var(--font-heading)] text-[#061627] leading-snug group-hover:text-[#CD9E57] transition-colors line-clamp-2">
+                <div className="p-4 sm:p-5 md:p-6">
+                  <h3 className="font-[family-name:var(--font-heading)] text-base sm:text-lg md:text-xl font-semibold leading-snug text-[#061627] transition-colors group-hover:text-[#CD9E57] line-clamp-2">
                     {item.title}
                   </h3>
 
                   {/* Description */}
-                  <div className="mt-1.5 sm:mt-2.5 md:mt-3 text-[11px] sm:text-xs md:text-sm text-gray-600 leading-relaxed line-clamp-2 sm:line-clamp-3" dangerouslySetInnerHTML={{__html:item.content?? ""}} />
+                  <div
+                    className="mt-2 sm:mt-2.5 md:mt-3 text-xs sm:text-sm leading-relaxed text-gray-600 line-clamp-3"
+                    dangerouslySetInnerHTML={{ __html: item.content ?? "" }}
+                  />
                 </div>
               </div>
 
               {/* Buttons: Contact Us & View Details */}
-              <div className="p-3 pt-0 sm:p-5 sm:pt-0 md:p-6 md:pt-0">
-                <div className="grid grid-cols-2 gap-1.5 sm:gap-2.5 md:gap-3 pt-1 sm:pt-2">
+              <div className="p-4 pt-0 sm:p-5 sm:pt-0 md:p-6 md:pt-0">
+                <div className="grid grid-cols-2 gap-2 sm:gap-2.5 md:gap-3 pt-1 sm:pt-2">
                   <Link
                     href="/contact"
-                    className="inline-flex items-center justify-center rounded-lg sm:rounded-xl bg-[#CD9E57] px-1 sm:px-2.5 md:px-3 py-2 sm:py-2.5 text-[10px] sm:text-xs md:text-sm font-semibold text-[#061627] hover:bg-[#B88942] active:scale-[0.98] transition-all shadow-xs text-center whitespace-nowrap"
+                    className="inline-flex items-center justify-center rounded-xl bg-[#CD9E57] px-2.5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-[#061627] shadow-xs transition-all hover:bg-[#B88942] active:scale-[0.98] text-center whitespace-nowrap"
                   >
                     Contact Us
                   </Link>
 
                   <Link
                     href={`/treatments/${item.slug}`}
-                    className="inline-flex items-center justify-center rounded-lg sm:rounded-xl bg-white border border-gray-300 px-1 sm:px-2.5 md:px-3 py-2 sm:py-2.5 text-[10px] sm:text-xs md:text-sm font-semibold text-[#061627] hover:bg-gray-100 active:scale-[0.98] transition-all text-center whitespace-nowrap"
+                    className="inline-flex items-center justify-center rounded-xl border border-gray-300 bg-white px-2.5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-[#061627] transition-all hover:bg-gray-100 active:scale-[0.98] text-center whitespace-nowrap"
                   >
                     View Details
                   </Link>
@@ -190,4 +202,3 @@ export function TreatmentsList({treatment}:{treatment:any[]}) {
     </section>
   );
 }
-
