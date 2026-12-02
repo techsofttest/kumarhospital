@@ -56,7 +56,7 @@ export function NeuroRehab({stroke}:{stroke:any}) {
           </ScrollReveal>
 
           <div className="mt-6 grid gap-2.5 sm:grid-cols-2">
-            {service.map(({ title, icon }, idx) => (
+            {service.slice(0, 6).map(({ title, icon }, idx) => (
               <ScrollReveal
                 key={title}
                 direction="up"

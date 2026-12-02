@@ -33,7 +33,7 @@ export function BackAndNeckPain({brain}:{brain:any}) {
           </ScrollReveal>
 
           <div className="mt-6 space-y-2.5">
-            {service.map((item, idx) => (
+            {service.slice(0, 6).map((item, idx) => (
               <ScrollReveal
                 key={idx}
                 direction="up"

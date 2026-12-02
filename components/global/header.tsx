@@ -181,7 +181,7 @@ export function Header() {
       {navItem.items!.map((subItem) => (
         <li key={subItem.label}>
           <Link
-            href={`services${subItem.href}`}
+            href={`/services${subItem.href}`}
             onClick={() => setOpenDropdown(null)}
             className="group/item flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-medium !text-[#061627] hover:bg-[#F4F5F7] hover:!text-[#CD9E57] transition-all"
           >
