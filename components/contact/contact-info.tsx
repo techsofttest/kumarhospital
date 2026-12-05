@@ -45,6 +45,12 @@ export function ContactInfo({about}:{about?:Dataprops}) {
                 {contact?.phone}
               </a>
             </p>
+            <p className="mt-0.5 text-xs sm:text-sm text-gray-600">
+             Secondary Helpline:{" "}
+              <a href={`tel:${contact?.phone2}`} className="font-semibold text-[#061627] underline">
+                {contact?.phone2}
+              </a>
+            </p>
             <p className="mt-0.5 text-xs text-gray-500">Available 7 days a week:{contact?.open}</p>
           </div>
         </div>

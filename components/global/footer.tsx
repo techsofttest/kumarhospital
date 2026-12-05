@@ -336,7 +336,7 @@ export function Footer() {
             <div className="space-y-2.5 text-[13px] text-gray-300">
               <div className="flex items-start gap-2.5">
                 <MapPin size={15} className="mt-0.5 shrink-0 text-white" />
-                <div className="leading-snug text-gray-300"dangerouslySetInnerHTML={{__html:contact?.address ?? ""}}/>
+                <div className="leading-snug text-gray-300 [&_strong]:hidden"dangerouslySetInnerHTML={{__html:contact?.address ?? ""}}/>
               </div>
 
               <div className="flex items-center gap-2.5">
@@ -345,6 +345,10 @@ export function Footer() {
                   href={`tel:${contact?.phone}`}
                   className="text-white font-medium !underline [text-decoration:underline] underline-offset-4 decoration-1 decoration-white/35 hover:decoration-white transition-colors"
                 >{contact?.phone}
+                </a>|<a
+                  href={`tel:${contact?.phone2}`}
+                  className="text-white font-medium !underline [text-decoration:underline] underline-offset-4 decoration-1 decoration-white/35 hover:decoration-white transition-colors"
+                >{contact?.phone2}
                 </a>
               </div>
 

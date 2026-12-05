@@ -73,6 +73,7 @@ export default async  function ContactPage() {
       <PageHero
         label={data?.hero.title||""}
         title={data?.hero.sub||""}
+        description={data?.hero.content||""}
         backgroundImage={data?.hero.image||"/page-hero/b1.png"}
       />
 

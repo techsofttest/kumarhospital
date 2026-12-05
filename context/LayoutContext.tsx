@@ -11,6 +11,7 @@ import React, {
 export const dynamic = "force-dynamic";
 interface Contact {
   phone: string | null;
+  phone2: string | null;
   map: string | null;
   time: string | null;
   email: string | null;
