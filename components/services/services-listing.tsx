@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { SectionLabel } from "@/components/ui/section-label";
+import { ScrollReveal } from "@/components/ui/scroll-reveal";
 
 interface ServiceItem {
   slug: string;
@@ -31,7 +33,7 @@ function formatCategoryLabel(rawCategory: string): string {
     .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
-export function ServicesListing({ service }: { service: ServiceItem[] }) {
+export function ServicesListing({ service ,spec }: { service: ServiceItem[],spec:any }) {
   const [activeCategory, setActiveCategory] = useState<string>("all");
 
   const categories = useMemo(() => {
@@ -109,6 +111,18 @@ export function ServicesListing({ service }: { service: ServiceItem[] }) {
       {/* Services Grid — 1 card per row on mobile, 4 per row on lg */}
       <section className="bg-white py-10 sm:py-16 md:py-20">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-8 md:px-12 lg:px-20 xl:px-24">
+               <ScrollReveal
+                    direction="up"
+                    distance={20}
+                    duration={600}
+                    className="mb-10 sm:mb-14 lg:mb-16"
+                  >
+                   {spec?.title &&( <SectionLabel>{spec?.title ?? ""}</SectionLabel>)}
+                    <h2 className="mb-5 max-w-[720px] font-[family-name:var(--font-heading)] text-2xl font-medium tracking-[-0.03em] text-[#061627] sm:text-4xl lg:text-5xl">
+                      {spec?.sub ?? ""}
+                    </h2>
+                    <div dangerouslySetInnerHTML={{ __html: spec?.content ?? "" }} />
+                  </ScrollReveal>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 sm:gap-6 lg:gap-5">
             {filteredServices.map((item) => (
               <div

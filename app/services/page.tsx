@@ -18,6 +18,11 @@ interface Dataprops{
     content:string;
     image:string;
   };
+    spec:{
+    title:string;
+    sub:string;
+    content:string;
+   };
    service:{
     slug:string;
     category:string;
@@ -71,7 +76,7 @@ export default async function ServicesPage() {
         backgroundImage={data?.hero.image||"/page-hero/b1.png"}
       />
 
-      <ServicesListing service={data?.service ?? []} />
+      <ServicesListing service={data?.service ?? []} spec={data?.spec} />
 
       <AppointmentCta />
       <Footer />

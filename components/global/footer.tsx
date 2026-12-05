@@ -23,9 +23,7 @@ const quickLinks = [
   { label: "Our Doctors", href: "/doctors" },
   { label: "Treatments", href: "/treatments" },
   { label: "Facilities", href: "/facilities" },
-  { label: "Testimonials", href: "/testimonials" },
-  { label: "FAQ", href: "/faq" },
-  { label: "Gallery", href: "/gallery" },
+  { label: "Book Appointment", href: "/book-appointment" },
   { label: "Contact Us", href: "/contact" },
 ];
 
