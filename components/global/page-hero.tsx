@@ -1,7 +1,5 @@
 import React from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 import { SectionLabel } from "@/components/ui/section-label";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 
@@ -21,9 +19,9 @@ export function PageHero({
   breadcrumbs = [{ label: "Home", href: "/" }],
 }: PageHeroProps) {
   return (
-    <section className="relative overflow-hidden bg-[#061627] min-h-[380px] sm:min-h-[420px] lg:min-h-[450px] flex flex-col justify-end text-white">
+    <section className="relative flex min-h-[380px] flex-col justify-end overflow-hidden bg-[#061627] text-white sm:min-h-[420px] lg:min-h-[450px]">
       {/* Background Image & Gradient Overlays */}
-      <div className="absolute inset-0 z-0 pointer-events-none">
+      <div className="pointer-events-none absolute inset-0 z-0">
         <Image
           src={backgroundImage}
           alt={title}
@@ -31,40 +29,38 @@ export function PageHero({
           priority
           className="object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#061627]/70 via-[#061627]/35 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#061627]/75 via-[#061627]/45 to-[#061627]/30" />
       </div>
 
-      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-6 pb-12 pt-32 sm:px-12 sm:pb-16 sm:pt-36 lg:px-20 lg:pb-16 xl:px-24">
-        {/* Breadcrumbs */}
-        {/* <div className="mb-4 flex items-center gap-1.5 text-xs font-medium text-gray-300">
-          {breadcrumbs.map((crumb, idx) => (
-            <React.Fragment key={crumb.label}>
-              {idx > 0 && <ChevronRight size={13} className="text-gray-400" />}
-              {crumb.href ? (
-                <Link
-                  href={crumb.href}
-                  className="hover:text-white transition-colors"
-                >
-                  {crumb.label}
-                </Link>
-              ) : (
-                <span className="text-white font-semibold">{crumb.label}</span>
-              )}
-            </React.Fragment>
-          ))}
-          <ChevronRight size={13} className="text-gray-400" />
-          <span className="text-white font-semibold">{title}</span>
-        </div> */}
-
-        <ScrollReveal direction="up" distance={15} duration={500}>
-          <SectionLabel light>{label}</SectionLabel>
-        </ScrollReveal>
-
-        <div className="max-w-[640px]">
-          <ScrollReveal direction="up" distance={20} duration={650}>
-            <div className="text-3xl font-medium font-[family-name:var(--font-heading)] leading-tight tracking-[-0.03em] sm:text-4xl lg:text-5xl text-white" dangerouslySetInnerHTML={{__html:title}} />
-          </ScrollReveal>
+      <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-6 pt-32 pb-12 sm:px-12 sm:pt-36 sm:pb-16 lg:flex-row lg:items-end lg:justify-between lg:gap-10 lg:px-20 lg:pb-16 xl:px-24">
+        <div>
+          {label && (
+            <ScrollReveal direction="up" distance={15} duration={500}>
+              <SectionLabel light>{label}</SectionLabel>
+            </ScrollReveal>
+          )}
+          {title && (
+            <div className="max-w-[640px]">
+              <ScrollReveal direction="up" distance={20} duration={650}>
+                <div
+                  className="font-[family-name:var(--font-heading)] text-3xl leading-tight font-medium tracking-[-0.03em] text-white sm:text-4xl lg:text-5xl"
+                  dangerouslySetInnerHTML={{ __html: title }}
+                />
+              </ScrollReveal>
+            </div>
+          )}
         </div>
+
+        {description && (
+          <div className="max-w-[440px] lg:text-left">
+            <ScrollReveal direction="up" distance={20} delay={100} duration={650}>
+              <div
+                className="text-sm leading-relaxed text-white sm:text-base"
+                dangerouslySetInnerHTML={{ __html: description }}
+              />
+            </ScrollReveal>
+          </div>
+        )}
       </div>
     </section>
   );

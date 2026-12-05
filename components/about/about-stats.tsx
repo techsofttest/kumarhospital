@@ -1,11 +1,5 @@
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 
-export const stats = [
-  { value: "25+", label: "Years of Clinical Excellence" },
-  { value: "15,000+", label: "Recovered Patients" },
-  { value: "100%", label: "Specialist-Led Treatment" },
-  { value: "30+", label: "Modern Therapy Disciplines" },
-];
 
 export function AboutStats({stat}:{stat:any[]}) {
   return (

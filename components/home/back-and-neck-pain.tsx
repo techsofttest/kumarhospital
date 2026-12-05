@@ -6,13 +6,6 @@ import { Button } from "@/components/ui/button";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import {useLayoutData} from '@/context/LayoutContext';
 
-const painPoints = [
-  "Non-surgical treatment options",
-  "Interventional pain procedures",
-  "IDD therapy",
-  "Laser-based treatment",
-  "Prolotherapy & PRP injections",
-];
 
 export function BackAndNeckPain({brain}:{brain:any}) {
       const { layoutData }= useLayoutData();

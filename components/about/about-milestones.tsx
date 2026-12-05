@@ -1,23 +1,6 @@
 import { SectionLabel } from "@/components/ui/section-label";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 
-export const milestones = [
-  {
-    year: "Founding Vision",
-    title: "Pioneering Neuro-Rehabilitation in Kochi",
-    desc: "Established with the mission to bring world-standard neuro recovery and physical medicine to patients in Kerala.",
-  },
-  {
-    year: "Advanced Technology",
-    title: "Robotic & Decompression Systems",
-    desc: "Integrated computer-assisted robotic gait training and IDD therapy units for spine disc decompression.",
-  },
-  {
-    year: "Comprehensive Campus",
-    title: "Barrier-Free Inpatient & Outpatient Ecosystem",
-    desc: "Designed accessible patient suites, dedicated therapy gymnasiums, and state-of-the-art restorative diagnostics.",
-  },
-];
 interface Dataprops{
       title:string;
     sub:string;
@@ -44,7 +27,7 @@ export function AboutMilestones({milestones}:{milestones?:Dataprops}) {
           <div className="space-y-6">
             {milestones?.detail.map((item, idx) => (
               <ScrollReveal
-                key={item.option}
+                key={idx}
                 direction="up"
                 distance={18}
                 delay={idx * 90}

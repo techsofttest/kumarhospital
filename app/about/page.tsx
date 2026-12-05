@@ -96,6 +96,7 @@ export default async  function AboutPage() {
       <PageHero
         label={data?.hero.title||""}
         title={data?.hero.sub||""}
+        description={data?.hero.content||""}
         backgroundImage={data?.hero.image||"/page-hero/b1.png"}
       />
 

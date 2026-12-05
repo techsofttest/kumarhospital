@@ -61,6 +61,17 @@ export default async function TestimonialsPage() {
   } catch (error) {
     console.error("Error fetching homepage data:", error);
   }
+  const testimony = data?.testimony ?? [];
+
+const totalReviews = testimony.length;
+
+const averageRating =
+  totalReviews > 0
+    ? testimony.reduce(
+        (sum, item) => sum + (Number(item.rating) || 5),
+        0
+      ) / totalReviews
+    : 0;
   return (
     <main className="min-h-screen bg-white text-[#111827]">
       <Header />
@@ -71,7 +82,7 @@ export default async function TestimonialsPage() {
         backgroundImage={data?.hero.image||"/page-hero/b1.png"}
       />
 
-      <TestimonialsRatings />
+      <TestimonialsRatings    averageRating={averageRating} totalReviews={totalReviews}/>
       <TestimonialsGrid testimony={data?.testimony??[]}/>
       <AppointmentCta />
       <Footer />

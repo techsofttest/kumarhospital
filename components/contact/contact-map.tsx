@@ -8,7 +8,7 @@ export function ContactMap() {
       <div className="p-6 bg-[#F4F5F7] border-b border-gray-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h3 className="text-base font-semibold text-[#061627]">Locate Kumar Hospital on Google Maps</h3>
-          <p className="text-xs text-gray-500">Thammanam Road, Kochi, Ernakulam, Kerala</p>
+          <div className="text-xs text-gray-500" dangerouslySetInnerHTML={{__html: contact?.address ?? ""}}  />
         </div>
 
         <a

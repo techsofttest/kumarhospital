@@ -221,14 +221,13 @@ export function Footer() {
           {/* Col 1: About Hospital Summary */}
           <div className="space-y-3">
             <h4 className="text-2xl sm:text-3xl font-semibold text-white font-[family-name:var(--font-heading)] tracking-tight">
-              Kumar Hospital
+              Kumar Hospital for Pain and Neurocare
             </h4>
-            <p className="text-[13px] leading-relaxed text-gray-400">
-              Specialist stroke & neurological rehabilitation centre and non-surgical
-              back & neck pain clinic in Kochi, Kerala.
+            <p className="text-[18px] leading-relaxed text-gray-400">
+              Specialist	Care.	Compassionate	Rehabilitation.
             </p>
             <p className="text-[13px] leading-relaxed text-gray-400">
-              Dedicated to compassionate, multi-disciplinary restorative care and modern technology.
+              Multidisciplinary neurological care, rehabilitation and pain management in Kochi, with a commitment to personalised, affordable healthcare.
             </p>
 
             {/* Social Media Links */}

@@ -21,9 +21,9 @@ export function About({about}:{about:any}) {
 
       {/* Content aligned to bottom */}
       <div className="relative z-10 mx-auto w-full max-w-[1440px] px-6 pb-14 pt-28 sm:px-12 sm:pb-16 sm:pt-36 lg:px-20 lg:pb-20 xl:px-24">
-        <ScrollReveal direction="up" distance={15} duration={500}>
+        {about?.title &&( <ScrollReveal direction="up" distance={15} duration={500}>
           <SectionLabel light>{about?.title}</SectionLabel>
-        </ScrollReveal>
+        </ScrollReveal>)}
 
         {/* 2-column layout: Header on left, Description on right */}
         <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:items-end">
@@ -39,9 +39,9 @@ export function About({about}:{about:any}) {
           </ScrollReveal>
 
           {/* Right: Description + Feature tags */}
-          <ScrollReveal direction="up" distance={24} duration={650} delay={150} className="flex flex-col justify-end">
+          {about?.content &&( <ScrollReveal direction="up" distance={24} duration={650} delay={150} className="flex flex-col justify-end">
             <div className="[&_p]:text-[16px] [&_p]:leading-7 [&_p]:text-gray-200 [&_ul]:mt-6 [&_ul]:flex [&_ul]:flex-wrap [&_ul]:gap-2.5 [&_li]:rounded-full [&_li]:bg-white/10 [&_li]:border [&_li]:border-white/15 [&_li]:px-4 [&_li]:py-2 [&_li]:text-[13px] [&_li]:font-medium [&_li]:text-white [&_li]:backdrop-blur-xs" dangerouslySetInnerHTML={{__html:about.content}} />
-          </ScrollReveal>
+          </ScrollReveal>)}
         </div>
       </div>
     </section>

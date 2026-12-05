@@ -44,7 +44,6 @@ const DAY_NAME_TO_INDEX: Record<string, number> = {
   wed: 3,
   weds: 3,
   wednesday: 3,
-  wewednesday: 3,
   thu: 4,
   thur: 4,
   thurs: 4,
@@ -57,20 +56,7 @@ const DAY_NAME_TO_INDEX: Record<string, number> = {
 
 const INDEX_TO_SHORT_DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const WEEK_HEADERS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
-const MONTH_NAMES = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December",];
 
 const getLocalToday = () => {
   const now = new Date();
@@ -306,11 +292,10 @@ function CustomDatePicker({
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
           aria-expanded={isOpen}
-          className={`flex w-full items-center justify-between rounded-xl border bg-white px-4 py-3 text-left text-sm outline-none transition cursor-pointer ${
-            isOpen
+          className={`flex w-full items-center justify-between rounded-xl border bg-white px-4 py-3 text-left text-sm outline-none transition cursor-pointer ${isOpen
               ? "border-[#CD9E57] ring-2 ring-[#CD9E57]/20"
               : "border-gray-300 hover:border-gray-400"
-          }`}
+            }`}
         >
           <span className={value ? "text-[#061627]" : "text-gray-400"}>
             {value ? formatDisplayDate(value) : placeholder}
@@ -318,9 +303,8 @@ function CustomDatePicker({
 
           <Calendar
             size={17}
-            className={`shrink-0 transition-colors ${
-              isOpen ? "text-[#CD9E57]" : "text-gray-500"
-            } ${allowClear && value ? "mr-6" : ""}`}
+            className={`shrink-0 transition-colors ${isOpen ? "text-[#CD9E57]" : "text-gray-500"
+              } ${allowClear && value ? "mr-6" : ""}`}
           />
         </button>
 
@@ -429,15 +413,14 @@ function CustomDatePicker({
                     onChange(iso);
                     setIsOpen(false);
                   }}
-                  className={`flex h-9 w-full items-center justify-center rounded-lg text-xs font-medium transition ${
-                    isSelected
+                  className={`flex h-9 w-full items-center justify-center rounded-lg text-xs font-medium transition ${isSelected
                       ? "bg-[#CD9E57] font-semibold text-white shadow-xs"
                       : disabled
-                      ? "cursor-not-allowed text-gray-300 line-through"
-                      : isToday
-                      ? "border border-[#CD9E57] bg-[#CD9E57]/10 font-semibold text-[#061627] hover:bg-[#CD9E57]/20 cursor-pointer"
-                      : "text-[#061627] hover:bg-[#F4F5F7] cursor-pointer"
-                  }`}
+                        ? "cursor-not-allowed text-gray-300 line-through"
+                        : isToday
+                          ? "border border-[#CD9E57] bg-[#CD9E57]/10 font-semibold text-[#061627] hover:bg-[#CD9E57]/20 cursor-pointer"
+                          : "text-[#061627] hover:bg-[#F4F5F7] cursor-pointer"
+                    }`}
                 >
                   {dayNumber}
                 </button>
@@ -472,9 +455,9 @@ function CustomDatePicker({
   );
 }
 
-export function AppointmentBookingForm() {
+export function AppointmentBookingForm({ content }: { content: string }) {
   const { layoutData } = useLayoutData();
-
+  const [fileNumber, setFileNumber] = useState("");
   const doctors: Doctor[] = layoutData?.doctor ?? [];
 
   const [appointmentType, setAppointmentType] =
@@ -506,7 +489,7 @@ export function AppointmentBookingForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [error, setError] = useState("");
-
+  const [successMessage, setSuccessMessage] = useState("");
   const today = getLocalToday();
   const currentYear = new Date().getFullYear();
 
@@ -561,10 +544,10 @@ export function AppointmentBookingForm() {
         const rawList: string[] = Array.isArray(result)
           ? result
           : Array.isArray(result?.booked_times)
-          ? result.booked_times
-          : Array.isArray(result?.data)
-          ? result.data
-          : [];
+            ? result.booked_times
+            : Array.isArray(result?.data)
+              ? result.data
+              : [];
 
         const normalized = rawList
           .map((t) => normalizeTimeTo24Hour(String(t)))
@@ -611,8 +594,7 @@ export function AppointmentBookingForm() {
     const query = lookupQuery.trim();
     if (!query) {
       setError(
-        `Please enter a ${
-          lookupBy === "mobile" ? "mobile number" : "file number"
+        `Please enter a ${lookupBy === "mobile" ? "mobile number" : "file number"
         } to search.`
       );
       return;
@@ -653,8 +635,8 @@ export function AppointmentBookingForm() {
       const rawPatient: RawPatientRecord | null = result?.patient
         ? result.patient
         : Array.isArray(result?.data)
-        ? result.data[0] ?? null
-        : result?.data ?? null;
+          ? result.data[0] ?? null
+          : result?.data ?? null;
 
       if (rawPatient && rawPatient.name) {
         setLookupStatus("found");
@@ -678,8 +660,8 @@ export function AppointmentBookingForm() {
           dob: resolvedDob,
           age:
             rawPatient.age !== undefined &&
-            rawPatient.age !== null &&
-            rawPatient.age !== ""
+              rawPatient.age !== null &&
+              rawPatient.age !== ""
               ? String(rawPatient.age)
               : calculateAge(resolvedDob),
           file_number:
@@ -933,6 +915,10 @@ export function AppointmentBookingForm() {
       }
 
       setBookedSlots((prev) => [...prev, formData.appointment_time]);
+      setFileNumber(result.file_number ?? result.data?.file_number ?? formData.file_number ?? "");
+      setSuccessMessage(result.message);
+      setFileNumber(result.file_number ?? result.data?.file_number ?? "");
+      setIsSubmitted(true);
       setIsSubmitted(true);
     } catch (err) {
       setError(
@@ -964,9 +950,7 @@ export function AppointmentBookingForm() {
           </h2>
 
           <p className="mt-3 text-sm leading-7 text-gray-600">
-            Thank you, {formData.name}. Your{" "}
-            {appointmentType === "renew" ? "renewal" : "new"} appointment
-            request has been received. Our team will contact you shortly.
+            {successMessage}
           </p>
 
           <Button
@@ -1006,19 +990,49 @@ export function AppointmentBookingForm() {
 
   return (
     <section className="bg-white py-12 sm:py-16">
-      <div className="mx-auto max-w-[850px] px-5 sm:px-8">
-        <div className="mb-8 text-center">
-          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#CD9E57]">
-            Book an Appointment
-          </span>
+      <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-start gap-8 px-5 sm:px-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+<div className="text-left">
+  {/* Eyebrow Badge */}
+  <div className="mb-3 inline-flex items-center gap-2.5">
+    <span className="h-px w-6 bg-[#CD9E57]" />
+    <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#CD9E57]">
+      Book an Appointment
+    </span>
+  </div>
 
-          <h2 className="mt-3 text-2xl font-semibold text-[#061627] sm:text-3xl">
+  {/* Rich HTML Content */}
+  <div
+    className={[
+      // Headings
+      "[&_h2]:font-[family-name:var(--font-heading)] [&_h2]:text-2xl sm:[&_h2]:text-3xl lg:[&_h2]:text-[34px] [&_h2]:font-medium [&_h2]:leading-[1.2] [&_h2]:tracking-[-0.025em] [&_h2]:text-[#061627] [&_h2]:mb-4",
+      "[&_h4]:font-[family-name:var(--font-heading)] [&_h4]:text-lg sm:[&_h4]:text-xl [&_h4]:font-semibold [&_h4]:text-[#061627] [&_h4]:mt-7 [&_h4]:mb-2.5",
+
+      // Paragraphs & Inline Emphasis
+      "[&_p]:text-sm sm:[&_p]:text-base [&_p]:leading-[1.75] [&_p]:text-[#4A5568] [&_p+p]:mt-4",
+      "[&_strong]:font-semibold [&_strong]:text-[#061627]",
+      "[&_a]:font-medium [&_a]:text-[#061627] [&_a]:underline [&_a]:decoration-[#CD9E57] [&_a]:underline-offset-4 hover:[&_a]:text-[#CD9E57] [&_a]:transition-colors",
+
+      // Unordered List (Gold Checkmark Cards / Rows)
+      "[&_ul]:mt-6 [&_ul]:space-y-3",
+      "[&_ul>li]:relative [&_ul>li]:flex [&_ul>li]:items-start [&_ul>li]:gap-3.5 [&_ul>li]:rounded-xl [&_ul>li]:border [&_ul>li]:border-gray-200/80 [&_ul>li]:bg-[#F8F9FB] [&_ul>li]:px-4 [&_ul>li]:py-3 [&_ul>li]:text-sm sm:[&_ul>li]:text-[15px] [&_ul>li]:leading-relaxed [&_ul>li]:text-[#061627] [&_ul>li]:transition-colors hover:[&_ul>li]:border-[#CD9E57]/40",
+      "[&_ul>li]:before:content-['✓'] [&_ul>li]:before:mt-0.5 [&_ul>li]:before:flex [&_ul>li]:before:h-5 [&_ul>li]:before:w-5 [&_ul>li]:before:shrink-0 [&_ul>li]:before:items-center [&_ul>li]:before:justify-center [&_ul>li]:before:rounded-full [&_ul>li]:before:bg-[#CD9E57]/15 [&_ul>li]:before:text-[11px] [&_ul>li]:before:font-bold [&_ul>li]:before:text-[#CD9E57]",
+
+      // Ordered List (Clean Numbered Steps — No Checkmark Clash)
+      "[&_ol]:my-6 [&_ol]:space-y-3.5 [&_ol]:pl-0 [&_ol]:list-none [counter-reset:step]",
+      "[&_ol>li]:relative [&_ol>li]:flex [&_ol>li]:items-start [&_ol>li]:gap-3.5 [&_ol>li]:text-sm sm:[&_ol>li]:text-[15px] [&_ol>li]:leading-relaxed [&_ol>li]:text-[#2D3748] [counter-increment:step]",
+      "[&_ol>li]:before:content-[counter(step)] [&_ol>li]:before:mt-0.5 [&_ol>li]:before:flex [&_ol>li]:before:h-6 [&_ol>li]:before:w-6 [&_ol>li]:before:shrink-0 [&_ol>li]:before:items-center [&_ol>li]:before:justify-center [&_ol>li]:before:rounded-full [&_ol>li]:before:bg-[#061627] [&_ol>li]:before:text-xs [&_ol>li]:before:font-semibold [&_ol>li]:before:text-[#CD9E57]",
+
+      "[&_hr]:my-8 [&_hr]:border-gray-200",
+    ].join(" ")}
+    dangerouslySetInnerHTML={{ __html: content ?? "" }}
+  />
+          {/* <h2 className="mt-3 text-2xl font-semibold text-[#061627] sm:text-3xl">
             Schedule Your Consultation
           </h2>
 
           <p className="mt-2 text-sm text-gray-500">
             Choose New Appointment or Renew existing consultation.
-          </p>
+          </p> */}
         </div>
 
         <div className="rounded-2xl border border-gray-200 bg-[#F4F5F7] p-5 sm:p-9">
@@ -1033,22 +1047,20 @@ export function AppointmentBookingForm() {
                 <button
                   type="button"
                   onClick={() => handleTypeSwitch("new")}
-                  className={`rounded-xl border p-4 text-left transition-all cursor-pointer ${
-                    appointmentType === "new"
+                  className={`rounded-xl border p-4 text-left transition-all cursor-pointer ${appointmentType === "new"
                       ? "border-[#CD9E57] bg-white ring-2 ring-[#CD9E57]/30 shadow-xs"
                       : "border-gray-300 bg-white/70 hover:border-gray-400"
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-semibold text-[#061627]">
                       New Appointment
                     </span>
                     <span
-                      className={`h-4 w-4 rounded-full border-2 ${
-                        appointmentType === "new"
+                      className={`h-4 w-4 rounded-full border-2 ${appointmentType === "new"
                           ? "border-[#CD9E57] bg-[#CD9E57]"
                           : "border-gray-300"
-                      }`}
+                        }`}
                     />
                   </div>
                   <p className="mt-1 text-xs text-gray-500">
@@ -1059,22 +1071,20 @@ export function AppointmentBookingForm() {
                 <button
                   type="button"
                   onClick={() => handleTypeSwitch("renew")}
-                  className={`rounded-xl border p-4 text-left transition-all cursor-pointer ${
-                    appointmentType === "renew"
+                  className={`rounded-xl border p-4 text-left transition-all cursor-pointer ${appointmentType === "renew"
                       ? "border-[#CD9E57] bg-white ring-2 ring-[#CD9E57]/30 shadow-xs"
                       : "border-gray-300 bg-white/70 hover:border-gray-400"
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-semibold text-[#061627]">
                       Renew / Review Consultation
                     </span>
                     <span
-                      className={`h-4 w-4 rounded-full border-2 ${
-                        appointmentType === "renew"
+                      className={`h-4 w-4 rounded-full border-2 ${appointmentType === "renew"
                           ? "border-[#CD9E57] bg-[#CD9E57]"
                           : "border-gray-300"
-                      }`}
+                        }`}
                     />
                   </div>
                   <p className="mt-1 text-xs text-gray-500">
@@ -1104,11 +1114,10 @@ export function AppointmentBookingForm() {
                         setLookupBy("mobile");
                         setLookupStatus("idle");
                       }}
-                      className={`rounded-md px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
-                        lookupBy === "mobile"
+                      className={`rounded-md px-3 py-1.5 text-xs font-medium transition cursor-pointer ${lookupBy === "mobile"
                           ? "bg-[#061627] text-white"
                           : "text-gray-600 hover:text-[#061627]"
-                      }`}
+                        }`}
                     >
                       Mobile Number
                     </button>
@@ -1118,11 +1127,10 @@ export function AppointmentBookingForm() {
                         setLookupBy("file");
                         setLookupStatus("idle");
                       }}
-                      className={`rounded-md px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
-                        lookupBy === "file"
+                      className={`rounded-md px-3 py-1.5 text-xs font-medium transition cursor-pointer ${lookupBy === "file"
                           ? "bg-[#061627] text-white"
                           : "text-gray-600 hover:text-[#061627]"
-                      }`}
+                        }`}
                     >
                       File Number
                     </button>
@@ -1385,11 +1393,10 @@ export function AppointmentBookingForm() {
                                 appointment_time: time,
                               }))
                             }
-                            className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition-all sm:text-sm cursor-pointer ${
-                              selected
+                            className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition-all sm:text-sm cursor-pointer ${selected
                                 ? "border-[#CD9E57] bg-[#CD9E57] text-white"
                                 : "border-gray-200 bg-white text-[#061627] hover:border-[#CD9E57] hover:bg-[#CD9E57]/5"
-                            }`}
+                              }`}
                           >
                             {displayTime}
                           </button>

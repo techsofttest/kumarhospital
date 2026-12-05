@@ -18,6 +18,11 @@ interface Dataprops{
     content:string;
     image:string;
   };
+    spec:{
+    title:string;
+    sub:string;
+    content:string;
+  };
     stat:{
       icon:string;
       title:string;
@@ -70,11 +75,12 @@ export default async function FacilitiesPage() {
       <PageHero
         label={data?.hero.title||""}
         title={data?.hero.sub||""}
+        description={data?.hero.content||""}
         backgroundImage={data?.hero.image||"/page-hero/b1.png"}
       />
 
       <FacilitiesHighlights stat={data?.stat ?? []}/>
-      <FacilitiesGrid facility={data?.facility ?? []}/>
+      <FacilitiesGrid facility={data?.facility ?? []} spec={data?.spec}/>
       <AppointmentCta />
       <Footer />
     </main>

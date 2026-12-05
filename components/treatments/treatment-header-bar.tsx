@@ -1,6 +1,5 @@
 import Link from "next/link";
 import Image from "next/image";
-import { TreatmentItem } from "@/data/treatments";
 import { SectionLabel } from "@/components/ui/section-label";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 

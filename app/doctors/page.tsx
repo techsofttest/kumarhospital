@@ -19,6 +19,11 @@ interface Dataprops{
     content:string;
     image:string;
   };
+    spec:{
+    title:string;
+    sub:string;
+    content:string;
+  };
      doctor:{
     title:string;
     content:string;
@@ -80,8 +85,8 @@ export default async  function DoctorsPage() {
         backgroundImage={data?.hero.image||"/page-hero/b3.png"}
       />
 
-      <DoctorsGrid doctor={data?.doctor ?? []} />
-      <DoctorsStandards stat={data?.stat ?? []} />
+      <DoctorsGrid doctor={data?.doctor ?? []} spec={data?.spec } />
+      <DoctorsStandards stat={data?.stat ?? []} spec={data?.spec } />
       <AppointmentCta />
       <Footer />
     </main>

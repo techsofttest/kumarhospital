@@ -17,7 +17,11 @@ interface Dataprops{
     sub:string;
     content:string;
     image:string;
-  };
+  };    
+  stat:{
+      title:string;
+      description:string;
+    };
    faq:{
     category:string;
     question:string;
@@ -65,10 +69,11 @@ export default async function FaqPage() {
       <PageHero
         label={data?.hero.title||""}
         title={data?.hero.sub||""}
+        description={data?.hero.content||""}
         backgroundImage={data?.hero.image||"/page-hero/b1.png"}
       />
 
-      <FaqSection faq={data?.faq??[]} info={data?.hero.content} />
+      <FaqSection faq={data?.faq??[]} info={data?.stat} />
       <AppointmentCta />
       <Footer />
     </main>

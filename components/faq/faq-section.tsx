@@ -12,69 +12,6 @@ export interface FaqItem {
   category: string;
 }
 
-export const allFaqs: FaqItem[] = [
-  {
-    category: "Back & Neck Pain",
-    question: "Do all back pain patients need surgery?",
-    answer:
-      "Not necessarily. Many back and neck pain conditions can be managed with appropriate non-surgical treatment. Your condition should be evaluated by a specialist before deciding on the most suitable treatment.",
-  },
-  {
-    category: "Stroke Rehabilitation",
-    question: "What does stroke rehabilitation involve?",
-    answer:
-      "Stroke rehabilitation can involve medical assessment, physiotherapy, occupational therapy, speech and swallowing therapy, functional training and other specialised rehabilitation depending on the patient's needs.",
-  },
-  {
-    category: "Back & Neck Pain",
-    question: "Do you provide regenerative treatments?",
-    answer:
-      "Selected patients may be considered for regenerative and injection-based treatments such as Prolotherapy and PRP after appropriate clinical evaluation.",
-  },
-  {
-    category: "General & Inpatient",
-    question: "Can I consult a doctor before starting therapy?",
-    answer:
-      "Yes. Specialist consultation helps the team understand your condition and create an individualised treatment or rehabilitation plan.",
-  },
-  {
-    category: "Stroke Rehabilitation",
-    question: "When should stroke rehabilitation begin?",
-    answer:
-      "Rehabilitation should ideally begin as soon as the patient is medically stable in the hospital (often within 24 to 48 hours). Early intervention maximizes neuroplasticity, reducing long-term disability and restoring motor control faster.",
-  },
-  {
-    category: "Stroke Rehabilitation",
-    question: "How long does a stroke recovery program last?",
-    answer:
-      "The duration varies depending on stroke severity, neurological deficits, and the patient's individual recovery response. Typically, intensive programs range from 4 weeks to 3 months, followed by maintenance and outpatient functional sessions.",
-  },
-  {
-    category: "Back & Neck Pain",
-    question: "How does IDD Spinal Decompression therapy work?",
-    answer:
-      "IDD therapy utilizes computer-regulated distraction forces to isolate and decompress targeted damaged or degenerated discs (such as L4-L5 or C5-C6). This creates negative intradiscal pressure, drawing back herniated material and stimulating nutrient fluid flow for natural healing.",
-  },
-  {
-    category: "Back & Neck Pain",
-    question: "Is IDD therapy painful?",
-    answer:
-      "No. IDD therapy is gentle, safe, and comfortable. Most patients feel a pleasant stretching sensation and many even fall asleep during their 25-minute treatment session.",
-  },
-  {
-    category: "General & Inpatient",
-    question: "Are your inpatient rooms wheelchair accessible?",
-    answer:
-      "Yes, 100% of our inpatient rooms and corridors are ergonomically designed for barrier-free access. Bathrooms are fitted with grab-rails, roll-in showers, emergency alert alarms, and companion resting facilities.",
-  },
-  {
-    category: "General & Inpatient",
-    question: "Do you accept health insurance and cashless claims?",
-    answer:
-      "Yes, we support major health insurance TPAs and corporate reimbursement documentation for inpatient neuro and pain rehabilitation admissions.",
-  },
-];
-
 export function FaqSection({faq,info}:{faq:any[],info:any}) {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [activeFilter, setActiveFilter] = useState<string>("All");
@@ -160,7 +97,8 @@ export function FaqSection({faq,info}:{faq:any[],info:any}) {
           {/* Need More Assistance Box */}
           <div className="mt-16 rounded-[24px] bg-[#F4F5F7] border border-gray-200/90 p-8 sm:p-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
             <div>
-              <div className="[&_h3]:text-xl [&_h3]:font-semibold [&_h3]:font-[family-name:var(--font-heading)] [&_h3]:text-[#061627] [&_p]:mt-1 [&_p]:text-sm [&_p]:text-gray-600 [&_p]:max-w-[500px]" dangerouslySetInnerHTML={{__html:info}} />
+              <h3 className="text-xl font-semibold font-[family-name:var(--font-heading)] text-[#061627] ">{info?.[0]?.title}</h3>
+              <div className="[&_p]:mt-1 [&_p]:text-sm [&_p]:text-gray-600 [&_p]:max-w-[500px]" dangerouslySetInnerHTML={{__html:info?.[0]?.description}} />
             </div>
 
             <div className="flex flex-wrap gap-3 shrink-0">

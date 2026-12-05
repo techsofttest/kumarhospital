@@ -14,15 +14,6 @@ import { Button } from "@/components/ui/button";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import {useLayoutData} from '@/context/LayoutContext';
 
-const neuroServices = [
-  { label: "Physical Medicine Consultation", icon: Stethoscope },
-  { label: "Physiotherapy", icon: Dumbbell },
-  { label: "Occupational Therapy", icon: Activity },
-  { label: "Speech Therapy", icon: MessageCircle },
-  { label: "Functional Training", icon: Target },
-  { label: "Neurological Assessment", icon: Brain },
-];
-
 export function NeuroRehab({stroke}:{stroke:any}) {
     const { layoutData }= useLayoutData();
     const contact =layoutData?.contact ?? null;

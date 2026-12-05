@@ -2,28 +2,6 @@ import { SectionLabel } from "@/components/ui/section-label";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { Award, HeartPulse, Users, ShieldCheck } from "lucide-react";
 
-export const pillars = [
-  {
-    icon: Award,
-    title: "Specialist Supervision",
-    text: "Every treatment regimen is customized and monitored under experienced neuro-physiatrists and pain specialists.",
-  },
-  {
-    icon: HeartPulse,
-    title: "Human-Centred Recovery",
-    text: "We believe healing requires empathy, dignity, and active communication with both patient and caregivers.",
-  },
-  {
-    icon: Users,
-    title: "Multi-Disciplinary Team",
-    text: "Physical medicine consultants, neuro-physiotherapists, speech and occupational therapists collaborating under one roof.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Evidence-Based & Non-Surgical",
-    text: "Focusing on proven therapeutic protocols, advanced spinal decompression (IDD), and robotic gait training to prevent needless surgery.",
-  },
-];
 interface Dataprops{
       title:string;
     sub:string;
@@ -46,7 +24,7 @@ export function AboutPillars({philosophy}:{philosophy?:Dataprops}) {
           </h2>
         </ScrollReveal>
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
           {philosophy?.detail.map((pillar, idx) => {
             const Icon = pillar.icon;
             return (

@@ -61,7 +61,7 @@ export default async  function  BookAppointmentPage() {
         backgroundImage={data?.hero.image||"/page-hero/b1.png"}
       />
 
-      <AppointmentBookingForm />
+      <AppointmentBookingForm  content={data?.hero.content||""}/>
 
       <Footer />
     </main>

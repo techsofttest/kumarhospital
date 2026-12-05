@@ -23,9 +23,9 @@ export function WhyChoose({why}:{why?:Dataprops}) {
           <ScrollReveal direction="up" distance={20} duration={600}>
             <SectionLabel>{why?.title}</SectionLabel>
 
-            <h2 className="max-w-[500px] text-3xl font-medium font-[family-name:var(--font-heading)] leading-tight tracking-[-0.03em] sm:text-4xl text-[#061627]">
+           { why?.sub &&( <h2 className="max-w-[500px] text-3xl font-medium font-[family-name:var(--font-heading)] leading-tight tracking-[-0.03em] sm:text-4xl text-[#061627]">
              {why?.sub}.
-            </h2>
+            </h2>)}
 
             <div className="mt-4 max-w-[480px] text-[15px] leading-relaxed text-[#52606B]" dangerouslySetInnerHTML={{__html:why?.content ?? ""}}/>
 

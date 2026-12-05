@@ -7,49 +7,6 @@ import { SectionLabel } from "@/components/ui/section-label";
 import { Button } from "@/components/ui/button";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 
-export const patientTestimonials = [
-  {
-    rating: 5,
-    quote:
-      "The rehabilitation process was much easier than I expected. The doctor and staff were very caring throughout, and I can finally walk without hesitation after my recovery.",
-    name: "Chinchu Dominic",
-    treatment: "Neuro Rehabilitation",
-    avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=160&q=80",
-  },
-  {
-    rating: 5,
-    quote:
-      "The treatment was thorough, but the doctors' personal care made it smooth. Recovery was faster than expected, and the pain relief has truly been life-changing.",
-    name: "Alex K",
-    treatment: "Back & Neck Pain Care",
-    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80",
-  },
-  {
-    rating: 5,
-    quote:
-      "I was dreading the therapy after months of severe pain, but the entire non-surgical decompression procedure was gentle and effective. Everything went wonderfully.",
-    name: "Devassy Chittayath",
-    treatment: "IDD Spinal Therapy",
-    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=80",
-  },
-  {
-    rating: 5,
-    quote:
-      "After years of trying different treatments, I finally experienced a significant improvement in my movement, balance, and daily activities with robotic gait training.",
-    name: "Meera Nair",
-    treatment: "Robotic Gait Training",
-    avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=160&q=80",
-  },
-  {
-    rating: 5,
-    quote:
-      "Getting back to independence was tough at first, but the support from the multidisciplinary therapy team made all the difference. I couldn't be happier with the results.",
-    name: "Rahul Menon",
-    treatment: "Stroke Recovery",
-    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80",
-  },
-];
-
 export function Testimonials({testimony}:{testimony:any[]}) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
