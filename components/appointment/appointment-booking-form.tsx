@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Calendar, ChevronLeft, ChevronRight, Clock3, X } from "lucide-react";
+import { Calendar, CheckCircle2, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MobileNumberInput } from "@/components/ui/mobile-number-input";
 import {
@@ -415,6 +415,14 @@ export function AppointmentBookingForm({ content }: { content: string }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [receipt, setReceipt] = useState<PublicBookingResponse | null>(null);
   const [error, setError] = useState("");
+  const receiptRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (receipt) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      receiptRef.current?.focus({ preventScroll: true });
+    }
+  }, [receipt]);
 
   // Load doctors once from Laravel public doctors API
   useEffect(() => {
@@ -849,15 +857,19 @@ export function AppointmentBookingForm({ content }: { content: string }) {
 
   if (receipt) {
     return (
-      <section className="bg-white py-16 px-4">
+      <section
+        ref={receiptRef}
+        tabIndex={-1}
+        className="bg-white py-16 px-4 outline-none"
+      >
         <div className="mx-auto max-w-2xl rounded-2xl border border-gray-200 bg-[#F4F5F7] p-8 sm:p-10">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-xl font-bold text-amber-800">
-            <Clock3 size={28} />
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-xl font-bold text-emerald-700">
+            <CheckCircle2 size={28} />
           </div>
 
           <div className="mt-5 text-center">
-            <span className="inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-amber-800">
-              {receipt.status_label || "Pending Confirmation"}
+            <span className="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-800">
+              Appointment Submitted
             </span>
 
             <h2 className="mt-3 text-2xl font-semibold text-[#061627]">
@@ -883,8 +895,8 @@ export function AppointmentBookingForm({ content }: { content: string }) {
                 <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
                   Booking Status
                 </p>
-                <p className="mt-1 font-semibold text-amber-700">
-                  {receipt.status_label || "Pending Confirmation"}
+                <p className="mt-1 font-semibold text-emerald-700">
+                  Appointment Submitted
                 </p>
               </div>
               <div>
