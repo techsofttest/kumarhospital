@@ -4,6 +4,18 @@ import { SectionLabel } from "@/components/ui/section-label";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { Button } from "@/components/ui/button";
 
+function parseFocusItems(focus: string[] | string | null | undefined): string[] {
+  if (!focus) return [];
+  if (Array.isArray(focus)) {
+    return focus.map((item) => String(item).trim()).filter(Boolean);
+  }
+  return String(focus)
+    .replace(/&bull;/gi, "•")
+    .split(/\s*[•·∙|,\r\n]+\s*/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
 export function DoctorsGrid({ doctor, spec }: { doctor: any[]; spec: any }) {
   return (
     <section className="bg-white py-14 sm:py-20 lg:py-24">
@@ -62,6 +74,24 @@ export function DoctorsGrid({ doctor, spec }: { doctor: any[]; spec: any }) {
                   <p className="mt-0.5 text-xs font-medium text-[#CD9E57] sm:text-[13px]">
                     {doc.role}
                   </p>
+
+                  {parseFocusItems(doc.focus).length > 0 && (
+                    <div className="mt-3">
+                      <p className="text-xs font-bold uppercase tracking-wider text-black">
+                        Areas of Treatment / Focus
+                      </p>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {parseFocusItems(doc.focus).map((item) => (
+                          <span
+                            key={item}
+                            className="inline-flex items-center rounded-full border border-[#CD9E57]/40 bg-white px-3 py-1 text-xs font-bold text-black"
+                          >
+                            {item}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <div className="mt-3.5 border-t border-gray-200/80 pt-3.5">
@@ -69,13 +99,6 @@ export function DoctorsGrid({ doctor, spec }: { doctor: any[]; spec: any }) {
                     className="text-xs leading-relaxed text-[#2D3748] sm:text-sm"
                     dangerouslySetInnerHTML={{ __html: doc.content ?? "" }}
                   />
-
-                  <div className="mt-3 rounded-xl border border-gray-200 bg-white p-3 text-xs leading-relaxed text-[#2D3748] sm:text-[13px]">
-                    <span className="font-semibold text-[#061627]">
-                      Areas of Treatment / Focus:
-                    </span>{" "}
-                    {doc.focus}
-                  </div>
                 </div>
 
                 {/* Timings & Booking Button */}
@@ -150,18 +173,29 @@ export function DoctorsGrid({ doctor, spec }: { doctor: any[]; spec: any }) {
                     {doc.role}
                   </p>
 
+                  {parseFocusItems(doc.focus).length > 0 && (
+                    <div className="mt-3.5">
+                      <p className="text-xs sm:text-[13px] font-bold uppercase tracking-wider text-black">
+                        Areas of Treatment / Focus
+                      </p>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {parseFocusItems(doc.focus).map((item) => (
+                          <span
+                            key={item}
+                            className="inline-flex items-center rounded-full border border-[#CD9E57]/40 bg-white px-3.5 py-1.5 text-xs sm:text-[13px] font-bold text-black"
+                          >
+                            {item}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   <div className="mt-4 border-t border-gray-200 pt-4">
                     <div
                       className="text-xs leading-relaxed text-[#2D3748] sm:text-sm"
                       dangerouslySetInnerHTML={{ __html: doc.content ?? "" }}
                     />
-
-                    <div className="mt-3.5 rounded-xl border border-gray-200 bg-white p-3 text-xs leading-relaxed text-[#2D3748] sm:text-[13px]">
-                      <span className="font-semibold text-[#061627]">
-                        Areas of Treatment / Focus:
-                      </span>{" "}
-                      {doc.focus}
-                    </div>
                   </div>
                 </div>
 

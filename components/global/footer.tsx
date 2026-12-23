@@ -287,26 +287,7 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Col 2: Stroke & Neuro Rehab Sub-services */}
-          <div>
-            <p className="text-[12px] font-bold uppercase tracking-wider text-white">
-              Stroke & Neuro Rehab
-            </p>
-            <ul className="mt-3.5 space-y-2 text-[13px] text-gray-300">
-              {stroke.map((service,idx) => (
-                <li key={idx}>
-                  <a
-                    href={`/services/${service.slug}`}
-                    className="hover:text-white !underline [text-decoration:underline] underline-offset-4 decoration-1 decoration-white/25 hover:decoration-white transition-colors block"
-                  >
-                    {service.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Col 3: Back & Neck Pain Sub-services */}
+          {/* Col 2: Back & Neck Pain Sub-services */}
           <div>
             <p className="text-[12px] font-bold uppercase tracking-wider text-white">
               Back & Neck Pain Care
@@ -316,7 +297,26 @@ export function Footer() {
                 <li key={idx}>
                   <a
                     href={`/services/${service.slug}`}
-                    className="hover:text-white !underline [text-decoration:underline] underline-offset-4 decoration-1 decoration-white/25 hover:decoration-white transition-colors block"
+                    className="hover:text-white no-underline transition-colors block"
+                  >
+                    {service.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Col 3: Stroke & Neuro Rehab Sub-services */}
+          <div>
+            <p className="text-[12px] font-bold uppercase tracking-wider text-white">
+              Stroke & Neuro Rehab
+            </p>
+            <ul className="mt-3.5 space-y-2 text-[13px] text-gray-300">
+              {stroke.map((service,idx) => (
+                <li key={idx}>
+                  <a
+                    href={`/services/${service.slug}`}
+                    className="hover:text-white no-underline transition-colors block"
                   >
                     {service.title}
                   </a>
@@ -341,11 +341,11 @@ export function Footer() {
                 <Phone size={15} className="shrink-0 text-white" />
                 <a
                   href={`tel:${contact?.phone}`}
-                  className="text-white font-medium !underline [text-decoration:underline] underline-offset-4 decoration-1 decoration-white/35 hover:decoration-white transition-colors"
+                  className="text-white font-medium no-underline hover:text-[#CD9E57] transition-colors"
                 >{contact?.phone}
                 </a>|<a
                   href={`tel:${contact?.phone2}`}
-                  className="text-white font-medium !underline [text-decoration:underline] underline-offset-4 decoration-1 decoration-white/35 hover:decoration-white transition-colors"
+                  className="text-white font-medium no-underline hover:text-[#CD9E57] transition-colors"
                 >{contact?.phone2}
                 </a>
               </div>
@@ -379,7 +379,7 @@ export function Footer() {
             <Link
               key={link.label}
               href={link.href}
-              className="hover:text-white !underline [text-decoration:underline] underline-offset-4 decoration-1 decoration-white/25 hover:decoration-white transition-colors"
+              className="hover:text-white no-underline transition-colors"
             >
               {link.label}
             </Link>
@@ -393,14 +393,14 @@ export function Footer() {
           <p>© {year} Kumar Hospital. All rights reserved.</p>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
-            <a href="#about" className="hover:text-white !underline [text-decoration:underline] underline-offset-4 decoration-1 decoration-white/25 hover:decoration-white transition-colors">Privacy Policy</a>
-            <a href="#about" className="hover:text-white !underline [text-decoration:underline] underline-offset-4 decoration-1 decoration-white/25 hover:decoration-white transition-colors">Terms of Care</a>
-            <a href="#faq" className="hover:text-white !underline [text-decoration:underline] underline-offset-4 decoration-1 decoration-white/25 hover:decoration-white transition-colors">Patient FAQs</a>
+            <a href="#about" className="hover:text-white no-underline transition-colors">Privacy Policy</a>
+            <a href="#about" className="hover:text-white no-underline transition-colors">Terms of Care</a>
+            <a href="#faq" className="hover:text-white no-underline transition-colors">Patient FAQs</a>
             <a
               href="https://www.techsoftweb.com/"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-normal transition-colors hover:text-white !underline [text-decoration:underline] underline-offset-4 decoration-1 decoration-white/25 hover:decoration-white"
+              className="font-normal transition-colors hover:text-white no-underline"
             >
               Web Design Company in Kochi Techsoft
             </a>

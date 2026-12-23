@@ -79,9 +79,9 @@ export function NavigationDrawer({ isOpen, onClose }: NavigationDrawerProps) {
                 key={label}
                 href={href}
                 onClick={onClose}
-                className="group flex items-center justify-between rounded-xl px-4 py-3 text-[16px] font-medium text-[#1F2937] transition-all duration-200 hover:bg-gray-100 hover:text-[#061627] hover:translate-x-1"
+                className="group flex items-center justify-between rounded-xl px-4 py-3 text-[16px] font-medium text-[#1F2937] no-underline transition-all duration-200 hover:bg-gray-100 hover:text-[#061627] hover:translate-x-1"
               >
-                <span className="underline">{label}</span>
+                <span className="no-underline">{label}</span>
                 <ArrowUpRight
                   size={18}
                   className="text-gray-400 transition-transform duration-200 group-hover:text-[#CD9E57] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

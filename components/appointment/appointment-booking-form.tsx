@@ -1,121 +1,52 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Calendar, ChevronLeft, ChevronRight, X } from "lucide-react";
-import { useLayoutData } from "@/context/LayoutContext";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Calendar, ChevronLeft, ChevronRight, Clock3, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { MobileNumberInput } from "@/components/ui/mobile-number-input";
+import {
+  BookingApiError,
+  fetchDoctorSlots,
+  fetchPublicDoctors,
+  formatDisplayDate,
+  getClinicTodayIso,
+  isValidIsoDate,
+  lookupPublicPatient,
+  submitPublicBooking,
+  type PublicAppointmentType,
+  type PublicBookingResponse,
+  type PublicDoctor,
+  type PublicSlot,
+} from "@/lib/booking-api";
+import { validatePhoneValue } from "@/lib/phone";
 
-type Doctor = {
-  id: number;
-  name: string;
-  experience: string;
-  role: string;
-  time: string;
-  days: string;
-};
-
-type AppointmentType = "new" | "renew";
-type LookupBy = "mobile" | "file";
-
-type RawPatientRecord = {
-  id?: number | string;
-  file_number?: string | null;
-  name?: string;
-  phone?: string;
-  mobile_number?: string;
-  alternative_phone?: string | null;
-  alternate_contact_number?: string | null;
-  gender?: string | null;
-  dob?: string | null;
-  date_of_birth?: string | null;
-  age?: string | number | null;
-};
-
-const DEFAULT_DOCTOR = "";
-
-const DAY_NAME_TO_INDEX: Record<string, number> = {
-  sun: 0,
-  sunday: 0,
-  mon: 1,
-  monday: 1,
-  tue: 2,
-  tues: 2,
-  tuesday: 2,
-  wed: 3,
-  weds: 3,
-  wednesday: 3,
-  thu: 4,
-  thur: 4,
-  thurs: 4,
-  thursday: 4,
-  fri: 5,
-  friday: 5,
-  sat: 6,
-  saturday: 6,
-};
+type LookupBy = "mobile" | "file_number";
 
 const INDEX_TO_SHORT_DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const WEEK_HEADERS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
-const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December",];
+const MONTH_NAMES = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
 
-const getLocalToday = () => {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-};
-
-const formatDisplayDate = (isoDate: string) => {
-  if (!isoDate) return "";
-  const [year, month, day] = isoDate.split("-");
-  if (!year || !month || !day) return isoDate;
-  return `${day}-${month}-${year}`;
-};
-
-const calculateAge = (dob: string): string => {
-  if (!dob) return "";
-  const birthDate = new Date(dob + "T00:00:00");
-  if (Number.isNaN(birthDate.getTime())) return "";
-
-  const currentDate = new Date();
-  let age = currentDate.getFullYear() - birthDate.getFullYear();
-  const monthDifference = currentDate.getMonth() - birthDate.getMonth();
-
-  if (
-    monthDifference < 0 ||
-    (monthDifference === 0 && currentDate.getDate() < birthDate.getDate())
-  ) {
-    age--;
-  }
-
-  return age >= 0 ? String(age) : "";
-};
-
-const normalizeGender = (gender?: string | null): string => {
+const normalizeGenderDisplay = (gender?: string | null): string => {
   if (!gender) return "";
   const g = gender.trim().toUpperCase();
   if (g === "M" || g === "MALE") return "Male";
   if (g === "F" || g === "FEMALE") return "Female";
   if (g === "O" || g === "OTHER") return "Other";
   return "";
-};
-
-const normalizeTimeTo24Hour = (raw: string): string => {
-  const trimmed = raw.trim();
-  const ampmMatch = trimmed.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)$/i);
-  if (ampmMatch) {
-    let h = Number(ampmMatch[1]);
-    const m = ampmMatch[2];
-    const period = ampmMatch[3].toUpperCase();
-    if (period === "PM" && h < 12) h += 12;
-    if (period === "AM" && h === 12) h = 0;
-    return `${String(h).padStart(2, "0")}:${m}`;
-  }
-
-  const match = trimmed.match(/^(\d{1,2}):(\d{2})/);
-  if (!match) return "";
-  return `${match[1].padStart(2, "0")}:${match[2]}`;
 };
 
 const getDayIndexFromIsoDate = (isoDate: string): number | null => {
@@ -126,46 +57,8 @@ const getDayIndexFromIsoDate = (isoDate: string): number | null => {
   return new Date(year, month - 1, day).getDay();
 };
 
-const parseAllowedDays = (daysText?: string): Set<number> => {
-  const allowed = new Set<number>();
-  if (!daysText) return allowed;
-
-  const normalized = daysText
-    .toLowerCase()
-    .replace(/\bwewednesday\b/g, "wednesday")
-    .replace(/\b(and|&|\/)\b/g, ",");
-
-  const rangeRegex =
-    /\b(sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:s|nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?)\s*(?:-|–|—|to)\s*(sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:s|nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?)\b/g;
-
-  let match: RegExpExecArray | null;
-  while ((match = rangeRegex.exec(normalized)) !== null) {
-    const startIdx = DAY_NAME_TO_INDEX[match[1]];
-    const endIdx = DAY_NAME_TO_INDEX[match[2]];
-    if (startIdx !== undefined && endIdx !== undefined) {
-      let current = startIdx;
-      allowed.add(current);
-      while (current !== endIdx) {
-        current = (current + 1) % 7;
-        allowed.add(current);
-      }
-    }
-  }
-
-  const tokenRegex =
-    /\b(sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:s|nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?)\b/g;
-  while ((match = tokenRegex.exec(normalized)) !== null) {
-    const idx = DAY_NAME_TO_INDEX[match[1]];
-    if (idx !== undefined) {
-      allowed.add(idx);
-    }
-  }
-
-  return allowed;
-};
-
-const formatAllowedDaysLabel = (allowedDays: Set<number>, rawDays?: string) => {
-  if (allowedDays.size === 0) return rawDays || "Not specified";
+const formatAllowedDaysLabel = (allowedDays: Set<number>) => {
+  if (allowedDays.size === 0) return "Clinic working days";
   return Array.from(allowedDays)
     .sort((a, b) => a - b)
     .map((idx) => INDEX_TO_SHORT_DAY[idx])
@@ -198,7 +91,7 @@ function CustomDatePicker({
   const containerRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
 
-  const todayIso = getLocalToday();
+  const todayIso = getClinicTodayIso();
   const initialDateParts = (value || todayIso).split("-").map(Number);
   const [viewYear, setViewYear] = useState<number>(
     initialDateParts[0] || new Date().getFullYear()
@@ -292,10 +185,11 @@ function CustomDatePicker({
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
           aria-expanded={isOpen}
-          className={`flex w-full items-center justify-between rounded-xl border bg-white px-4 py-3 text-left text-sm outline-none transition cursor-pointer ${isOpen
+          className={`flex w-full items-center justify-between rounded-xl border bg-white px-4 py-3 text-left text-sm outline-none transition cursor-pointer ${
+            isOpen
               ? "border-[#CD9E57] ring-2 ring-[#CD9E57]/20"
               : "border-gray-300 hover:border-gray-400"
-            }`}
+          }`}
         >
           <span className={value ? "text-[#061627]" : "text-gray-400"}>
             {value ? formatDisplayDate(value) : placeholder}
@@ -303,8 +197,9 @@ function CustomDatePicker({
 
           <Calendar
             size={17}
-            className={`shrink-0 transition-colors ${isOpen ? "text-[#CD9E57]" : "text-gray-500"
-              } ${allowClear && value ? "mr-6" : ""}`}
+            className={`shrink-0 transition-colors ${
+              isOpen ? "text-[#CD9E57]" : "text-gray-500"
+            } ${allowClear && value ? "mr-6" : ""}`}
           />
         </button>
 
@@ -413,14 +308,15 @@ function CustomDatePicker({
                     onChange(iso);
                     setIsOpen(false);
                   }}
-                  className={`flex h-9 w-full items-center justify-center rounded-lg text-xs font-medium transition ${isSelected
+                  className={`flex h-9 w-full items-center justify-center rounded-lg text-xs font-medium transition ${
+                    isSelected
                       ? "bg-[#CD9E57] font-semibold text-white shadow-xs"
                       : disabled
                         ? "cursor-not-allowed text-gray-300 line-through"
                         : isToday
                           ? "border border-[#CD9E57] bg-[#CD9E57]/10 font-semibold text-[#061627] hover:bg-[#CD9E57]/20 cursor-pointer"
                           : "text-[#061627] hover:bg-[#F4F5F7] cursor-pointer"
-                    }`}
+                  }`}
                 >
                   {dayNumber}
                 </button>
@@ -455,48 +351,152 @@ function CustomDatePicker({
   );
 }
 
+const APPOINTMENT_TYPE_OPTIONS: {
+  value: Extract<PublicAppointmentType, "new_registration" | "review_consultation">;
+  label: string;
+  description: string;
+}[] = [
+  {
+    value: "new_registration",
+    label: "New Registration",
+    description: "First visit",
+  },
+  {
+    value: "review_consultation",
+    label: "Review Consultation",
+    description: "Existing patient consultation",
+  },
+];
+
 export function AppointmentBookingForm({ content }: { content: string }) {
-  const { layoutData } = useLayoutData();
-  const [fileNumber, setFileNumber] = useState("");
-  const doctors: Doctor[] = layoutData?.doctor ?? [];
+  const searchParams = useSearchParams();
+  const queryDoctorId = searchParams.get("doctor_id");
+  const queryDate = searchParams.get("date");
+
+  const today = getClinicTodayIso();
+  const currentYear = Number(today.slice(0, 4)) || new Date().getFullYear();
+
+  const [doctors, setDoctors] = useState<PublicDoctor[]>([]);
+  const [workingDays, setWorkingDays] = useState<number[]>([]);
+  const [isLoadingDoctors, setIsLoadingDoctors] = useState(true);
+  const [doctorsError, setDoctorsError] = useState("");
+  const [preselectionNotice, setPreselectionNotice] = useState("");
+  const appliedQueryRef = useRef(false);
 
   const [appointmentType, setAppointmentType] =
-    useState<AppointmentType>("new");
+    useState<PublicAppointmentType>("new_registration");
   const [lookupBy, setLookupBy] = useState<LookupBy>("mobile");
   const [lookupQuery, setLookupQuery] = useState("");
   const [isLookingUp, setIsLookingUp] = useState(false);
   const [lookupStatus, setLookupStatus] = useState<
-    "idle" | "found" | "not_found"
+    "idle" | "found" | "not_found" | "multiple"
   >("idle");
-  const [matchedPatientId, setMatchedPatientId] = useState<string>("");
+  const [lookupMessage, setLookupMessage] = useState("");
 
   const [formData, setFormData] = useState({
     name: "",
-    phone: "",
-    alternative_phone: "",
+    mobile_number: "",
+    alternate_contact_number: "",
     gender: "",
-    dob: "",
-    age: "",
+    date_of_birth: "",
     file_number: "",
-    doctor: DEFAULT_DOCTOR,
+    doctor_id: "",
     appointment_date: "",
     appointment_time: "",
-    message: "",
+    notes: "",
   });
 
-  const [bookedSlots, setBookedSlots] = useState<string[]>([]);
+  const [slots, setSlots] = useState<PublicSlot[]>([]);
+  const [isDateAvailable, setIsDateAvailable] = useState<boolean>(true);
+  const [slotsMessage, setSlotsMessage] = useState("");
   const [isLoadingSlots, setIsLoadingSlots] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [error, setError] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
-  const today = getLocalToday();
-  const currentYear = new Date().getFullYear();
+  const [slotRefreshNonce, setSlotRefreshNonce] = useState(0);
 
-  const activeDoctor = doctors.find((doc) => doc.name === formData.doctor);
-  const allowedDays = activeDoctor
-    ? parseAllowedDays(activeDoctor.days)
-    : new Set<number>();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [receipt, setReceipt] = useState<PublicBookingResponse | null>(null);
+  const [error, setError] = useState("");
+
+  // Load doctors once from Laravel public doctors API
+  useEffect(() => {
+    const controller = new AbortController();
+    setIsLoadingDoctors(true);
+    setDoctorsError("");
+
+    fetchPublicDoctors(controller.signal)
+      .then((res) => {
+        setDoctors(res.doctors);
+        setWorkingDays(res.workingDays);
+      })
+      .catch((err) => {
+        if ((err as Error).name === "AbortError") return;
+        setDoctorsError(
+          err instanceof Error
+            ? err.message
+            : "Unable to load doctors. Please refresh."
+        );
+      })
+      .finally(() => {
+        setIsLoadingDoctors(false);
+      });
+
+    return () => controller.abort();
+  }, []);
+
+  // Apply URL query parameters (?doctor_id=...&date=YYYY-MM-DD) once doctors load
+  useEffect(() => {
+    if (isLoadingDoctors || appliedQueryRef.current) return;
+    appliedQueryRef.current = true;
+
+    const notices: string[] = [];
+    let resolvedDoctorId = "";
+    let resolvedDate = "";
+
+    if (queryDoctorId) {
+      const parsedId = Number(queryDoctorId);
+      const matched = doctors.find((d) => d.id === parsedId);
+      if (matched) {
+        resolvedDoctorId = String(matched.id);
+      } else {
+        notices.push(
+          "The pre-selected doctor is currently unavailable for online booking. Please select another doctor."
+        );
+      }
+    }
+
+    if (queryDate) {
+      if (isValidIsoDate(queryDate) && queryDate >= today) {
+        resolvedDate = queryDate;
+      } else {
+        notices.push(
+          "The pre-selected date is invalid or in the past. Please choose an upcoming date."
+        );
+      }
+    }
+
+    if (resolvedDoctorId || resolvedDate) {
+      setFormData((prev) => ({
+        ...prev,
+        doctor_id: resolvedDoctorId || prev.doctor_id,
+        appointment_date: resolvedDate || prev.appointment_date,
+      }));
+    }
+
+    if (notices.length > 0) {
+      setPreselectionNotice(notices.join(" "));
+    }
+  }, [isLoadingDoctors, doctors, queryDoctorId, queryDate, today]);
+
+  const activeDoctor = useMemo(
+    () => doctors.find((doc) => String(doc.id) === formData.doctor_id) ?? null,
+    [doctors, formData.doctor_id]
+  );
+
+  const allowedDays = useMemo(() => {
+    const docDays = activeDoctor?.working_days?.length
+      ? activeDoctor.working_days
+      : workingDays;
+    return new Set<number>(docDays);
+  }, [activeDoctor, workingDays]);
 
   const selectedDayIndex = getDayIndexFromIsoDate(formData.appointment_date);
   const isSelectedDayAllowed =
@@ -505,188 +505,175 @@ export function AppointmentBookingForm({ content }: { content: string }) {
     allowedDays.size === 0 ||
     (selectedDayIndex !== null && allowedDays.has(selectedDayIndex));
 
-  // Fetch already booked slots from backend whenever doctor + date changes
+  // Fetch available slots from Laravel whenever doctor, date, or appointment type changes
   useEffect(() => {
-    if (!activeDoctor || !formData.appointment_date || !isSelectedDayAllowed) {
-      setBookedSlots([]);
+    if (!activeDoctor || !formData.appointment_date) {
+      setSlots([]);
+      setIsDateAvailable(true);
+      setSlotsMessage("");
       setIsLoadingSlots(false);
       return;
     }
 
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
-    if (!apiUrl) return;
-
     const controller = new AbortController();
+    setIsLoadingSlots(true);
+    setSlotsMessage("");
 
-    const fetchBookedSlots = async () => {
-      setIsLoadingSlots(true);
-      try {
-        const params = new URLSearchParams({
-          doctor: activeDoctor.name,
-          date: formData.appointment_date,
-        });
+    fetchDoctorSlots(
+      activeDoctor.id,
+      formData.appointment_date,
+      appointmentType,
+      controller.signal
+    )
+      .then((res) => {
+        setIsDateAvailable(res.is_date_available);
+        setSlots(res.slots ?? []);
+        setSlotsMessage(res.message ?? "");
 
-        const response = await fetch(
-          `${apiUrl}/booked-slots?${params.toString()}`,
-          {
-            signal: controller.signal,
-            headers: { Accept: "application/json" },
-            cache: "no-store",
-          }
-        );
-
-        if (!response.ok) {
-          setBookedSlots([]);
-          return;
-        }
-
-        const result = await response.json();
-        const rawList: string[] = Array.isArray(result)
-          ? result
-          : Array.isArray(result?.booked_times)
-            ? result.booked_times
-            : Array.isArray(result?.data)
-              ? result.data
-              : [];
-
-        const normalized = rawList
-          .map((t) => normalizeTimeTo24Hour(String(t)))
-          .filter(Boolean);
-
-        setBookedSlots(normalized);
-
-        setFormData((prev) =>
-          normalized.includes(prev.appointment_time)
+        setFormData((prev) => {
+          const stillAvailable = (res.slots ?? []).some(
+            (s) => s.start_time_24 === prev.appointment_time && s.is_available
+          );
+          return prev.appointment_time && !stillAvailable
             ? { ...prev, appointment_time: "" }
-            : prev
+            : prev;
+        });
+      })
+      .catch((err) => {
+        if ((err as Error).name === "AbortError") return;
+        setSlots([]);
+        setIsDateAvailable(false);
+        setSlotsMessage(
+          err instanceof Error
+            ? err.message
+            : "Unable to load available time slots."
         );
-      } catch (err) {
-        if ((err as Error).name !== "AbortError") {
-          setBookedSlots([]);
-        }
-      } finally {
+      })
+      .finally(() => {
         setIsLoadingSlots(false);
-      }
-    };
-
-    fetchBookedSlots();
+      });
 
     return () => controller.abort();
-  }, [activeDoctor?.name, formData.appointment_date, isSelectedDayAllowed]);
+  }, [activeDoctor, formData.appointment_date, appointmentType, slotRefreshNonce]);
 
-  const handleTypeSwitch = (type: AppointmentType) => {
-    setAppointmentType(type);
+  const requiresExistingPatient = appointmentType !== "new_registration";
+
+  const handleTypeSwitch = (nextType: PublicAppointmentType) => {
+    setAppointmentType(nextType);
     setError("");
     setLookupStatus("idle");
+    setLookupMessage("");
     setLookupQuery("");
-    setMatchedPatientId("");
 
-    if (type === "new") {
+    if (nextType === "new_registration") {
       setFormData((prev) => ({
         ...prev,
         file_number: "",
+        appointment_time: "",
+      }));
+    } else {
+      setFormData((prev) => ({
+        ...prev,
+        name: "",
+        mobile_number: "",
+        alternate_contact_number: "",
+        gender: "",
+        date_of_birth: "",
+        file_number: "",
+        appointment_time: "",
       }));
     }
   };
 
-  // Fetch previous patient record from backend DB for Renew
   const handleCheckPreviousRecord = async () => {
     const query = lookupQuery.trim();
     if (!query) {
       setError(
-        `Please enter a ${lookupBy === "mobile" ? "mobile number" : "file number"
-        } to search.`
+        `Please enter your ${
+          lookupBy === "mobile" ? "mobile number" : "file number"
+        } to look up your record.`
       );
       return;
+    }
+
+    if (lookupBy === "mobile") {
+      const mobileErr = validatePhoneValue(query, {
+        required: true,
+        label: "Mobile number",
+      });
+      if (mobileErr) {
+        setError(mobileErr);
+        return;
+      }
     }
 
     setIsLookingUp(true);
     setError("");
     setLookupStatus("idle");
-    setMatchedPatientId("");
+    setLookupMessage("");
 
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
-      if (!apiUrl) {
-        throw new Error("API URL is not configured.");
-      }
+      const result = await lookupPublicPatient(lookupBy, query);
 
-      const params = new URLSearchParams({
-        type: lookupBy,
-        query,
-      });
+      if (result.valid && result.patient) {
+        const p = result.patient;
+        const resolvedDob = p.date_of_birth ? p.date_of_birth.slice(0, 10) : "";
 
-      const response = await fetch(
-        `${apiUrl}/check-patient?${params.toString()}`,
-        {
-          method: "GET",
-          headers: { Accept: "application/json" },
-          cache: "no-store",
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Unable to fetch previous record.");
-      }
-
-      const result = await response.json();
-
-      // Supports both { success, patient: {...} } and { data: [...] }
-      const rawPatient: RawPatientRecord | null = result?.patient
-        ? result.patient
-        : Array.isArray(result?.data)
-          ? result.data[0] ?? null
-          : result?.data ?? null;
-
-      if (rawPatient && rawPatient.name) {
         setLookupStatus("found");
-        setMatchedPatientId(rawPatient.id ? String(rawPatient.id) : "");
-
-        const rawDob = rawPatient.dob ?? rawPatient.date_of_birth ?? "";
-        const resolvedDob = rawDob ? String(rawDob).slice(0, 10) : "";
+        setLookupMessage(
+          `Patient record verified for ${p.name}${
+            p.file_number ? ` (File: ${p.file_number})` : ""
+          }.`
+        );
 
         setFormData((prev) => ({
           ...prev,
-          name: rawPatient.name ?? "",
-          phone:
-            rawPatient.phone ??
-            rawPatient.mobile_number ??
-            (lookupBy === "mobile" ? query : ""),
-          alternative_phone:
-            rawPatient.alternative_phone ??
-            rawPatient.alternate_contact_number ??
-            "",
-          gender: normalizeGender(rawPatient.gender),
-          dob: resolvedDob,
-          age:
-            rawPatient.age !== undefined &&
-              rawPatient.age !== null &&
-              rawPatient.age !== ""
-              ? String(rawPatient.age)
-              : calculateAge(resolvedDob),
-          file_number:
-            rawPatient.file_number ?? (lookupBy === "file" ? query : ""),
+          name: p.name ?? "",
+          mobile_number: p.mobile_number ?? "",
+          alternate_contact_number: p.alternate_contact_number ?? "",
+          gender: normalizeGenderDisplay(p.gender),
+          date_of_birth: resolvedDob,
+          file_number: p.file_number ?? "",
         }));
-      } else {
-        setLookupStatus("not_found");
+      } else if (result.multiple) {
+        setLookupStatus("multiple");
+        setLookupMessage(
+          result.message ||
+            "Multiple patient records share this mobile number. Please switch to File Number lookup."
+        );
+        setLookupBy("file_number");
         setFormData((prev) => ({
           ...prev,
           name: "",
-          phone: lookupBy === "mobile" ? query : "",
-          alternative_phone: "",
+          mobile_number: "",
+          alternate_contact_number: "",
           gender: "",
-          dob: "",
-          age: "",
-          file_number: lookupBy === "file" ? query : "",
+          date_of_birth: "",
+          file_number: "",
+        }));
+      } else {
+        setLookupStatus("not_found");
+        setLookupMessage(
+          result.message ||
+            "No patient record found. Please check your details or select New Registration."
+        );
+        setFormData((prev) => ({
+          ...prev,
+          name: "",
+          mobile_number: "",
+          alternate_contact_number: "",
+          gender: "",
+          date_of_birth: "",
+          file_number: "",
         }));
       }
-    } catch {
+    } catch (err) {
       setLookupStatus("not_found");
-      setFormData((prev) => ({
-        ...prev,
-        phone: lookupBy === "mobile" ? query : prev.phone,
-        file_number: lookupBy === "file" ? query : prev.file_number,
-      }));
+      setLookupMessage(
+        err instanceof Error
+          ? err.message
+          : "Unable to verify patient record. Please try again."
+      );
     } finally {
       setIsLookingUp(false);
     }
@@ -694,16 +681,17 @@ export function AppointmentBookingForm({ content }: { content: string }) {
 
   const updateField = (name: string, value: string) => {
     let nextError = "";
+    setPreselectionNotice("");
 
     setFormData((prev) => {
       const updated = { ...prev, [name]: value };
 
-      if (name === "doctor") {
+      if (name === "doctor_id") {
         updated.appointment_time = "";
-        const nextDoc = doctors.find((doc) => doc.name === value);
-        const nextAllowed = nextDoc
-          ? parseAllowedDays(nextDoc.days)
-          : new Set<number>();
+        const nextDoc = doctors.find((doc) => String(doc.id) === value);
+        const nextAllowed = new Set<number>(
+          nextDoc?.working_days?.length ? nextDoc.working_days : workingDays
+        );
         const currentDayIdx = getDayIndexFromIsoDate(prev.appointment_date);
 
         if (
@@ -718,28 +706,18 @@ export function AppointmentBookingForm({ content }: { content: string }) {
 
       if (name === "appointment_date") {
         updated.appointment_time = "";
-        const currentDoc = doctors.find((doc) => doc.name === updated.doctor);
-        const currentAllowed = currentDoc
-          ? parseAllowedDays(currentDoc.days)
-          : new Set<number>();
         const dayIdx = getDayIndexFromIsoDate(value);
 
         if (
-          currentDoc &&
           value &&
-          currentAllowed.size > 0 &&
+          allowedDays.size > 0 &&
           dayIdx !== null &&
-          !currentAllowed.has(dayIdx)
+          !allowedDays.has(dayIdx)
         ) {
-          nextError = `${currentDoc.name} is only available on ${formatAllowedDaysLabel(
-            currentAllowed,
-            currentDoc.days
+          nextError = `Consultations are only available on ${formatAllowedDaysLabel(
+            allowedDays
           )}.`;
         }
-      }
-
-      if (name === "dob") {
-        updated.age = calculateAge(value);
       }
 
       return updated;
@@ -756,55 +734,14 @@ export function AppointmentBookingForm({ content }: { content: string }) {
     updateField(e.target.name, e.target.value);
   };
 
-  const generateTimeSlots = (timeRange: string, selectedDate: string) => {
-    const times = timeRange.match(/\d{1,2}:\d{2}/g);
-
-    if (!times || times.length < 2) return [];
-
-    const [startHour, startMinute] = times[0].split(":").map(Number);
-    const [endHour, endMinute] = times[1].split(":").map(Number);
-
-    const start = startHour * 60 + startMinute;
-    const end = endHour * 60 + endMinute;
-
-    const now = new Date();
-    const isToday = selectedDate === today;
-    const currentMinutes = now.getHours() * 60 + now.getMinutes();
-
-    const bookedSet = new Set(bookedSlots);
-    const slots: string[] = [];
-
-    for (let time = start; time <= end; time += 15) {
-      if (isToday && time <= currentMinutes) {
-        continue;
-      }
-
-      const hours = Math.floor(time / 60);
-      const minutes = time % 60;
-      const formatted = `${String(hours).padStart(2, "0")}:${String(
-        minutes
-      ).padStart(2, "0")}`;
-
-      if (bookedSet.has(formatted)) {
-        continue;
-      }
-
-      slots.push(formatted);
-    }
-
-    return slots;
-  };
-
-  const timeSlots =
-    activeDoctor && formData.appointment_date && isSelectedDayAllowed
-      ? generateTimeSlots(activeDoctor.time, formData.appointment_date)
-      : [];
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError("");
 
-    if (appointmentType === "renew" && lookupStatus === "idle") {
-      setError("Please check your previous record first or switch to New Appointment.");
+    if (requiresExistingPatient && (lookupStatus !== "found" || !formData.file_number.trim())) {
+      setError(
+        "Please verify your existing patient record using Mobile Number or File Number before submitting."
+      );
       return;
     }
 
@@ -813,18 +750,21 @@ export function AppointmentBookingForm({ content }: { content: string }) {
       return;
     }
 
-    if (!formData.phone.trim()) {
-      setError("Please enter phone number.");
+    const mobileErr = validatePhoneValue(formData.mobile_number, {
+      required: true,
+      label: "Mobile number",
+    });
+    if (mobileErr) {
+      setError(mobileErr);
       return;
     }
 
-    if (!formData.alternative_phone.trim()) {
-      setError("Please enter WhatsApp number.");
-      return;
-    }
-
-    if (!formData.gender) {
-      setError("Please select gender.");
+    const altErr = validatePhoneValue(formData.alternate_contact_number, {
+      required: false,
+      label: "Alternate contact",
+    });
+    if (altErr) {
+      setError(altErr);
       return;
     }
 
@@ -833,99 +773,69 @@ export function AppointmentBookingForm({ content }: { content: string }) {
       return;
     }
 
-    if (!formData.appointment_date) {
-      setError("Please select an appointment date.");
+    if (!formData.appointment_date || formData.appointment_date < today) {
+      setError("Please select today or an upcoming appointment date.");
       return;
     }
 
     if (!isSelectedDayAllowed) {
       setError(
-        `${activeDoctor.name} is only available on ${formatAllowedDaysLabel(
-          allowedDays,
-          activeDoctor.days
-        )}.`
+        `Consultations are only available on ${formatAllowedDaysLabel(allowedDays)}.`
       );
       return;
     }
 
     if (!formData.appointment_time) {
-      setError("Please select an appointment time.");
+      setError("Please select an available time slot.");
       return;
     }
 
-    if (!timeSlots.includes(formData.appointment_time)) {
-      setError("Please select a valid available time slot.");
+    const chosenSlot = slots.find(
+      (s) => s.start_time_24 === formData.appointment_time && s.is_available
+    );
+    if (!chosenSlot) {
+      setError("Please select an available time slot.");
       return;
     }
 
-    if (formData.dob && formData.dob > today) {
+    if (formData.date_of_birth && formData.date_of_birth > today) {
       setError("Date of birth cannot be in the future.");
       return;
     }
 
-    if (
-      formData.dob &&
-      (Number(formData.age) < 0 || Number(formData.age) > 120)
-    ) {
-      setError("Please enter a valid date of birth.");
-      return;
-    }
-
     setIsSubmitting(true);
-    setError("");
 
     try {
-      const payload = new FormData();
-
-      Object.entries(formData).forEach(([key, value]) => {
-        payload.append(key, value);
+      const response = await submitPublicBooking({
+        name: formData.name.trim(),
+        mobile_number: formData.mobile_number.trim(),
+        alternate_contact_number:
+          formData.alternate_contact_number.trim() || undefined,
+        gender: formData.gender || undefined,
+        date_of_birth: formData.date_of_birth || undefined,
+        appointment_type: appointmentType,
+        file_number: requiresExistingPatient
+          ? formData.file_number.trim()
+          : undefined,
+        doctor_id: activeDoctor.id,
+        appointment_date: formData.appointment_date,
+        start_time: formData.appointment_time,
+        notes: formData.notes.trim() || undefined,
       });
 
-      payload.append("appointment_type", appointmentType);
-      if (matchedPatientId) {
-        payload.append("patient_id", matchedPatientId);
-      }
-
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
-
-      if (!apiUrl) {
-        throw new Error("API URL is not configured.");
-      }
-
-      const response = await fetch(`${apiUrl}/form`, {
-        method: "POST",
-        body: payload,
-        headers: {
-          Accept: "application/json",
-        },
-      });
-
-      const result = await response.json();
-
-      if (!response.ok || !result.success) {
-        if (response.status === 409) {
-          setBookedSlots((prev) =>
-            prev.includes(formData.appointment_time)
-              ? prev
-              : [...prev, formData.appointment_time]
-          );
-          setFormData((prev) => ({ ...prev, appointment_time: "" }));
-        }
-        throw new Error(result.message || "Unable to submit appointment.");
-      }
-
-      setBookedSlots((prev) => [...prev, formData.appointment_time]);
-      setFileNumber(result.file_number ?? result.data?.file_number ?? formData.file_number ?? "");
-      setSuccessMessage(result.message);
-      setFileNumber(result.file_number ?? result.data?.file_number ?? "");
-      setIsSubmitted(true);
-      setIsSubmitted(true);
+      setReceipt(response);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong. Please try again."
-      );
+      if (err instanceof BookingApiError && err.status === 422) {
+        setError(err.message);
+        // Refresh slots in case the selected slot was just booked concurrently
+        setSlotRefreshNonce((n) => n + 1);
+      } else {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Something went wrong. Please try again."
+        );
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -937,170 +847,216 @@ export function AppointmentBookingForm({ content }: { content: string }) {
   const labelClass =
     "mb-2 block text-xs font-semibold uppercase tracking-wider text-gray-700";
 
-  if (isSubmitted) {
+  if (receipt) {
     return (
-      <section className="bg-white py-16">
-        <div className="mx-auto max-w-2xl rounded-2xl border border-gray-200 bg-[#F4F5F7] p-8 text-center sm:p-12">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-2xl text-green-700">
-            ✓
+      <section className="bg-white py-16 px-4">
+        <div className="mx-auto max-w-2xl rounded-2xl border border-gray-200 bg-[#F4F5F7] p-8 sm:p-10">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-xl font-bold text-amber-800">
+            <Clock3 size={28} />
           </div>
 
-          <h2 className="mt-5 text-2xl font-semibold text-[#061627]">
-            Appointment Request Received
-          </h2>
+          <div className="mt-5 text-center">
+            <span className="inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-amber-800">
+              {receipt.status_label || "Pending Confirmation"}
+            </span>
 
-          <p className="mt-3 text-sm leading-7 text-gray-600">
-            {successMessage}
-          </p>
+            <h2 className="mt-3 text-2xl font-semibold text-[#061627]">
+              Appointment Request Submitted
+            </h2>
 
-          <Button
-            type="button"
-            onClick={() => {
-              setIsSubmitted(false);
-              setAppointmentType("new");
-              setLookupStatus("idle");
-              setLookupQuery("");
-              setMatchedPatientId("");
-              setBookedSlots([]);
-              setFormData({
-                name: "",
-                phone: "",
-                alternative_phone: "",
-                gender: "",
-                dob: "",
-                age: "",
-                file_number: "",
-                doctor: DEFAULT_DOCTOR,
-                appointment_date: "",
-                appointment_time: "",
-                message: "",
-              });
-            }}
-            className="mt-7"
-          >
-            Book Another Appointment
-          </Button>
+            <p className="mt-2 text-sm leading-6 text-gray-600">
+              {receipt.message}
+            </p>
+          </div>
+
+          <div className="mt-7 rounded-xl border border-gray-200 bg-white p-5 text-sm">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  Appointment Reference
+                </p>
+                <p className="mt-1 font-mono text-base font-bold text-[#061627]">
+                  {receipt.appointment?.reference || receipt.reference}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  Booking Status
+                </p>
+                <p className="mt-1 font-semibold text-amber-700">
+                  {receipt.status_label || "Pending Confirmation"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  Patient Name
+                </p>
+                <p className="mt-1 font-semibold text-[#061627]">
+                  {receipt.appointment?.patient_name}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  Doctor
+                </p>
+                <p className="mt-1 font-semibold text-[#061627]">
+                  {receipt.appointment?.doctor}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  Appointment Date
+                </p>
+                <p className="mt-1 font-semibold text-[#061627]">
+                  {formatDisplayDate(receipt.appointment?.date)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  Appointment Time
+                </p>
+                <p className="mt-1 font-semibold text-[#061627]">
+                  {receipt.appointment?.start_time}
+                </p>
+              </div>
+              <div className="sm:col-span-2">
+                <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  Appointment Type
+                </p>
+                <p className="mt-1 font-semibold text-[#061627]">
+                  {receipt.appointment?.type}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-7 text-center">
+            <Button
+              type="button"
+              onClick={() => {
+                setReceipt(null);
+                setAppointmentType("new_registration");
+                setLookupStatus("idle");
+                setLookupMessage("");
+                setLookupQuery("");
+                setSlots([]);
+                setFormData({
+                  name: "",
+                  mobile_number: "",
+                  alternate_contact_number: "",
+                  gender: "",
+                  date_of_birth: "",
+                  file_number: "",
+                  doctor_id: "",
+                  appointment_date: "",
+                  appointment_time: "",
+                  notes: "",
+                });
+              }}
+            >
+              Book Another Appointment
+            </Button>
+          </div>
         </div>
       </section>
     );
   }
 
   const showPatientFields =
-    appointmentType === "new" || lookupStatus !== "idle";
+    appointmentType === "new_registration" || lookupStatus === "found";
 
   return (
     <section className="bg-white py-12 sm:py-16">
       <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-start gap-8 px-5 sm:px-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-<div className="text-left">
-  {/* Eyebrow Badge */}
-  <div className="mb-3 inline-flex items-center gap-2.5">
-    <span className="h-px w-6 bg-[#CD9E57]" />
-    <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#CD9E57]">
-      Book an Appointment
-    </span>
-  </div>
+        <div className="text-left">
+          <div className="mb-3 inline-flex items-center gap-2.5">
+            <span className="h-px w-6 bg-[#CD9E57]" />
+            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#CD9E57]">
+              Book an Appointment
+            </span>
+          </div>
 
-  {/* Rich HTML Content */}
-  <div
-    className={[
-      // Headings
-      "[&_h2]:font-[family-name:var(--font-heading)] [&_h2]:text-2xl sm:[&_h2]:text-3xl lg:[&_h2]:text-[34px] [&_h2]:font-medium [&_h2]:leading-[1.2] [&_h2]:tracking-[-0.025em] [&_h2]:text-[#061627] [&_h2]:mb-4",
-      "[&_h4]:font-[family-name:var(--font-heading)] [&_h4]:text-lg sm:[&_h4]:text-xl [&_h4]:font-semibold [&_h4]:text-[#061627] [&_h4]:mt-7 [&_h4]:mb-2.5",
-
-      // Paragraphs & Inline Emphasis
-      "[&_p]:text-sm sm:[&_p]:text-base [&_p]:leading-[1.75] [&_p]:text-[#4A5568] [&_p+p]:mt-4",
-      "[&_strong]:font-semibold [&_strong]:text-[#061627]",
-      "[&_a]:font-medium [&_a]:text-[#061627] [&_a]:underline [&_a]:decoration-[#CD9E57] [&_a]:underline-offset-4 hover:[&_a]:text-[#CD9E57] [&_a]:transition-colors",
-
-      // Unordered List (Gold Checkmark Cards / Rows)
-      "[&_ul]:mt-6 [&_ul]:space-y-3",
-      "[&_ul>li]:relative [&_ul>li]:flex [&_ul>li]:items-start [&_ul>li]:gap-3.5 [&_ul>li]:rounded-xl [&_ul>li]:border [&_ul>li]:border-gray-200/80 [&_ul>li]:bg-[#F8F9FB] [&_ul>li]:px-4 [&_ul>li]:py-3 [&_ul>li]:text-sm sm:[&_ul>li]:text-[15px] [&_ul>li]:leading-relaxed [&_ul>li]:text-[#061627] [&_ul>li]:transition-colors hover:[&_ul>li]:border-[#CD9E57]/40",
-      "[&_ul>li]:before:content-['✓'] [&_ul>li]:before:mt-0.5 [&_ul>li]:before:flex [&_ul>li]:before:h-5 [&_ul>li]:before:w-5 [&_ul>li]:before:shrink-0 [&_ul>li]:before:items-center [&_ul>li]:before:justify-center [&_ul>li]:before:rounded-full [&_ul>li]:before:bg-[#CD9E57]/15 [&_ul>li]:before:text-[11px] [&_ul>li]:before:font-bold [&_ul>li]:before:text-[#CD9E57]",
-
-      // Ordered List (Clean Numbered Steps — No Checkmark Clash)
-      "[&_ol]:my-6 [&_ol]:space-y-3.5 [&_ol]:pl-0 [&_ol]:list-none [counter-reset:step]",
-      "[&_ol>li]:relative [&_ol>li]:flex [&_ol>li]:items-start [&_ol>li]:gap-3.5 [&_ol>li]:text-sm sm:[&_ol>li]:text-[15px] [&_ol>li]:leading-relaxed [&_ol>li]:text-[#2D3748] [counter-increment:step]",
-      "[&_ol>li]:before:content-[counter(step)] [&_ol>li]:before:mt-0.5 [&_ol>li]:before:flex [&_ol>li]:before:h-6 [&_ol>li]:before:w-6 [&_ol>li]:before:shrink-0 [&_ol>li]:before:items-center [&_ol>li]:before:justify-center [&_ol>li]:before:rounded-full [&_ol>li]:before:bg-[#061627] [&_ol>li]:before:text-xs [&_ol>li]:before:font-semibold [&_ol>li]:before:text-[#CD9E57]",
-
-      "[&_hr]:my-8 [&_hr]:border-gray-200",
-    ].join(" ")}
-    dangerouslySetInnerHTML={{ __html: content ?? "" }}
-  />
-          {/* <h2 className="mt-3 text-2xl font-semibold text-[#061627] sm:text-3xl">
-            Schedule Your Consultation
-          </h2>
-
-          <p className="mt-2 text-sm text-gray-500">
-            Choose New Appointment or Renew existing consultation.
-          </p> */}
+          <div
+            className={[
+              "[&_h2]:font-[family-name:var(--font-heading)] [&_h2]:text-2xl sm:[&_h2]:text-3xl lg:[&_h2]:text-[34px] [&_h2]:font-medium [&_h2]:leading-[1.2] [&_h2]:tracking-[-0.025em] [&_h2]:text-[#061627] [&_h2]:mb-4",
+              "[&_h4]:font-[family-name:var(--font-heading)] [&_h4]:text-lg sm:[&_h4]:text-xl [&_h4]:font-semibold [&_h4]:text-[#061627] [&_h4]:mt-7 [&_h4]:mb-2.5",
+              "[&_p]:text-sm sm:[&_p]:text-base [&_p]:leading-[1.75] [&_p]:text-[#4A5568] [&_p+p]:mt-4",
+              "[&_strong]:font-semibold [&_strong]:text-[#061627]",
+              "[&_a]:font-medium [&_a]:text-[#061627] [&_a]:underline [&_a]:decoration-[#CD9E57] [&_a]:underline-offset-4 hover:[&_a]:text-[#CD9E57] [&_a]:transition-colors",
+              "[&_ul]:mt-6 [&_ul]:space-y-3",
+              "[&_ul>li]:relative [&_ul>li]:flex [&_ul>li]:items-start [&_ul>li]:gap-3.5 [&_ul>li]:rounded-xl [&_ul>li]:border [&_ul>li]:border-gray-200/80 [&_ul>li]:bg-[#F8F9FB] [&_ul>li]:px-4 [&_ul>li]:py-3 [&_ul>li]:text-sm sm:[&_ul>li]:text-[15px] [&_ul>li]:leading-relaxed [&_ul>li]:text-[#061627] [&_ul>li]:transition-colors hover:[&_ul>li]:border-[#CD9E57]/40",
+              "[&_ul>li]:before:content-['✓'] [&_ul>li]:before:mt-0.5 [&_ul>li]:before:flex [&_ul>li]:before:h-5 [&_ul>li]:before:w-5 [&_ul>li]:before:shrink-0 [&_ul>li]:before:items-center [&_ul>li]:before:justify-center [&_ul>li]:before:rounded-full [&_ul>li]:before:bg-[#CD9E57]/15 [&_ul>li]:before:text-[11px] [&_ul>li]:before:font-bold [&_ul>li]:before:text-[#CD9E57]",
+              "[&_ol]:my-6 [&_ol]:space-y-3.5 [&_ol]:pl-0 [&_ol]:list-none [counter-reset:step]",
+              "[&_ol>li]:relative [&_ol>li]:flex [&_ol>li]:items-start [&_ol>li]:gap-3.5 [&_ol>li]:text-sm sm:[&_ol>li]:text-[15px] [&_ol>li]:leading-relaxed [&_ol>li]:text-[#2D3748] [counter-increment:step]",
+              "[&_ol>li]:before:content-[counter(step)] [&_ol>li]:before:mt-0.5 [&_ol>li]:before:flex [&_ol>li]:before:h-6 [&_ol>li]:before:w-6 [&_ol>li]:before:shrink-0 [&_ol>li]:before:items-center [&_ol>li]:before:justify-center [&_ol>li]:before:rounded-full [&_ol>li]:before:bg-[#061627] [&_ol>li]:before:text-xs [&_ol>li]:before:font-semibold [&_ol>li]:before:text-[#CD9E57]",
+              "[&_hr]:my-8 [&_hr]:border-gray-200",
+            ].join(" ")}
+            dangerouslySetInnerHTML={{ __html: content ?? "" }}
+          />
         </div>
 
         <div className="rounded-2xl border border-gray-200 bg-[#F4F5F7] p-5 sm:p-9">
           <form onSubmit={handleSubmit} className="space-y-7">
-            {/* Step 1: Select New or Renew */}
+            {preselectionNotice && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-800 sm:text-sm">
+                {preselectionNotice}
+              </div>
+            )}
+
+            {doctorsError && (
+              <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700 sm:text-sm">
+                {doctorsError}
+              </div>
+            )}
+
+            {/* Step 1: Appointment Type */}
             <div>
               <h3 className="mb-4 border-b border-gray-200 pb-3 text-base font-semibold text-[#061627]">
                 Select Appointment Type
               </h3>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <button
-                  type="button"
-                  onClick={() => handleTypeSwitch("new")}
-                  className={`rounded-xl border p-4 text-left transition-all cursor-pointer ${appointmentType === "new"
-                      ? "border-[#CD9E57] bg-white ring-2 ring-[#CD9E57]/30 shadow-xs"
-                      : "border-gray-300 bg-white/70 hover:border-gray-400"
-                    }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-semibold text-[#061627]">
-                      New Appointment
-                    </span>
-                    <span
-                      className={`h-4 w-4 rounded-full border-2 ${appointmentType === "new"
-                          ? "border-[#CD9E57] bg-[#CD9E57]"
-                          : "border-gray-300"
-                        }`}
-                    />
-                  </div>
-                  <p className="mt-1 text-xs text-gray-500">
-                    First-time patient registration
-                  </p>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleTypeSwitch("renew")}
-                  className={`rounded-xl border p-4 text-left transition-all cursor-pointer ${appointmentType === "renew"
-                      ? "border-[#CD9E57] bg-white ring-2 ring-[#CD9E57]/30 shadow-xs"
-                      : "border-gray-300 bg-white/70 hover:border-gray-400"
-                    }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-semibold text-[#061627]">
-                      Renew / Review Consultation
-                    </span>
-                    <span
-                      className={`h-4 w-4 rounded-full border-2 ${appointmentType === "renew"
-                          ? "border-[#CD9E57] bg-[#CD9E57]"
-                          : "border-gray-300"
-                        }`}
-                    />
-                  </div>
-                  <p className="mt-1 text-xs text-gray-500">
-                    Fetch your previous details from database
-                  </p>
-                </button>
+                {APPOINTMENT_TYPE_OPTIONS.map((opt) => {
+                  const selected = appointmentType === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => handleTypeSwitch(opt.value)}
+                      className={`rounded-xl border p-4 text-left transition-all cursor-pointer ${
+                        selected
+                          ? "border-[#CD9E57] bg-white ring-2 ring-[#CD9E57]/30 shadow-xs"
+                          : "border-gray-300 bg-white/70 hover:border-gray-400"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-semibold text-[#061627]">
+                          {opt.label}
+                        </span>
+                        <span
+                          className={`h-4 w-4 shrink-0 rounded-full border-2 ${
+                            selected
+                              ? "border-[#CD9E57] bg-[#CD9E57]"
+                              : "border-gray-300"
+                          }`}
+                        />
+                      </div>
+                      <p className="mt-1 text-xs text-gray-500">
+                        {opt.description}
+                      </p>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
-            {/* Renew Lookup Box */}
-            {appointmentType === "renew" && (
+            {/* Step 2: Patient Identification for Review / Procedure */}
+            {requiresExistingPatient && (
               <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h4 className="text-sm font-semibold text-[#061627]">
-                      Find Previous Patient Record
+                      Verify Existing Patient Record
                     </h4>
                     <p className="text-xs text-gray-500">
                       Search using your registered mobile number or file number
@@ -1112,25 +1068,31 @@ export function AppointmentBookingForm({ content }: { content: string }) {
                       type="button"
                       onClick={() => {
                         setLookupBy("mobile");
+                        setLookupQuery("");
                         setLookupStatus("idle");
+                        setLookupMessage("");
                       }}
-                      className={`rounded-md px-3 py-1.5 text-xs font-medium transition cursor-pointer ${lookupBy === "mobile"
+                      className={`rounded-md px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+                        lookupBy === "mobile"
                           ? "bg-[#061627] text-white"
                           : "text-gray-600 hover:text-[#061627]"
-                        }`}
+                      }`}
                     >
                       Mobile Number
                     </button>
                     <button
                       type="button"
                       onClick={() => {
-                        setLookupBy("file");
+                        setLookupBy("file_number");
+                        setLookupQuery("");
                         setLookupStatus("idle");
+                        setLookupMessage("");
                       }}
-                      className={`rounded-md px-3 py-1.5 text-xs font-medium transition cursor-pointer ${lookupBy === "file"
+                      className={`rounded-md px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+                        lookupBy === "file_number"
                           ? "bg-[#061627] text-white"
                           : "text-gray-600 hover:text-[#061627]"
-                        }`}
+                      }`}
                     >
                       File Number
                     </button>
@@ -1138,26 +1100,47 @@ export function AppointmentBookingForm({ content }: { content: string }) {
                 </div>
 
                 <div className="flex flex-col gap-2.5 sm:flex-row">
-                  <input
-                    type="text"
-                    value={lookupQuery}
-                    onChange={(e) => {
-                      setLookupQuery(e.target.value);
-                      if (lookupStatus !== "idle") setLookupStatus("idle");
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        handleCheckPreviousRecord();
-                      }
-                    }}
-                    placeholder={
-                      lookupBy === "mobile"
-                        ? "Enter registered mobile number"
-                        : "Enter patient file number"
-                    }
-                    className={inputClass}
-                  />
+                  {lookupBy === "mobile" ? (
+                    <MobileNumberInput
+                      value={lookupQuery}
+                      onChange={(val) => {
+                        setLookupQuery(val);
+                        if (lookupStatus !== "idle") {
+                          setLookupStatus("idle");
+                          setLookupMessage("");
+                        }
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          handleCheckPreviousRecord();
+                        }
+                      }}
+                      label="Mobile number"
+                      placeholder="Enter registered mobile number"
+                      className="flex-1"
+                    />
+                  ) : (
+                    <input
+                      type="text"
+                      value={lookupQuery}
+                      onChange={(e) => {
+                        setLookupQuery(e.target.value);
+                        if (lookupStatus !== "idle") {
+                          setLookupStatus("idle");
+                          setLookupMessage("");
+                        }
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          handleCheckPreviousRecord();
+                        }
+                      }}
+                      placeholder="Enter patient file number (e.g., FILE-1001)"
+                      className={inputClass}
+                    />
+                  )}
                   <Button
                     type="button"
                     onClick={handleCheckPreviousRecord}
@@ -1170,22 +1153,25 @@ export function AppointmentBookingForm({ content }: { content: string }) {
 
                 {lookupStatus === "found" && (
                   <div className="mt-3 rounded-lg border border-green-200 bg-green-50 px-4 py-2.5 text-xs font-medium text-green-800 sm:text-sm">
-                    Previous record found for{" "}
-                    <span className="font-semibold">{formData.name}</span>. Your
-                    details have been loaded below.
+                    {lookupMessage}
+                  </div>
+                )}
+
+                {lookupStatus === "multiple" && (
+                  <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-800 sm:text-sm">
+                    {lookupMessage}
                   </div>
                 )}
 
                 {lookupStatus === "not_found" && (
-                  <div className="mt-3 rounded-lg border border-dashed border-red-300 bg-red-50 px-4 py-2.5 text-center text-xs font-medium text-red-700 sm:text-sm">
-                    No previous record found matching &ldquo;{lookupQuery}
-                    &rdquo;. Please fill your details below.
+                  <div className="mt-3 rounded-lg border border-dashed border-red-300 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700 sm:text-sm">
+                    {lookupMessage}
                   </div>
                 )}
               </div>
             )}
 
-            {/* Patient Information */}
+            {/* Step 3: Patient Information */}
             {showPatientFields && (
               <div>
                 <h3 className="mb-5 border-b border-gray-200 pb-3 text-base font-semibold text-[#061627]">
@@ -1193,90 +1179,152 @@ export function AppointmentBookingForm({ content }: { content: string }) {
                 </h3>
 
                 <div className="grid gap-5 sm:grid-cols-2">
+                  {requiresExistingPatient && formData.file_number && (
+                    <div className="sm:col-span-2">
+                      <label className={labelClass}>Patient File Number</label>
+                      <input
+                        name="file_number"
+                        type="text"
+                        readOnly
+                        value={formData.file_number}
+                        className={`${inputClass} bg-gray-100 font-semibold`}
+                      />
+                    </div>
+                  )}
+
                   <div className="sm:col-span-2">
                     <label className={labelClass}>Patient Name *</label>
                     <input
                       name="name"
                       type="text"
                       required
+                      readOnly={requiresExistingPatient}
                       placeholder="Enter full name"
                       value={formData.name}
                       onChange={handleChange}
-                      className={inputClass}
+                      className={`${inputClass} ${
+                        requiresExistingPatient ? "bg-gray-100" : ""
+                      }`}
                     />
                   </div>
 
                   <div>
-                    <label className={labelClass}>Phone Number *</label>
-                    <input
-                      name="phone"
-                      type="tel"
+                    <label className={labelClass}>Mobile Number *</label>
+                    <MobileNumberInput
+                      name="mobile_number"
                       required
-                      placeholder="+91 98765 43210"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      className={inputClass}
+                      readOnly={requiresExistingPatient}
+                      label="Mobile number"
+                      placeholder="Enter digits only"
+                      value={formData.mobile_number}
+                      onChange={(val) => updateField("mobile_number", val)}
                     />
                   </div>
 
                   <div>
-                    <label className={labelClass}>WhatsApp Number *</label>
-                    <input
-                      name="alternative_phone"
-                      type="tel"
-                      required
-                      placeholder="WhatsApp / alternative number"
-                      value={formData.alternative_phone}
-                      onChange={handleChange}
-                      className={inputClass}
+                    <label className={labelClass}>Alternate Contact</label>
+                    <MobileNumberInput
+                      name="alternate_contact_number"
+                      readOnly={requiresExistingPatient}
+                      label="Alternate contact"
+                      placeholder={
+                        requiresExistingPatient
+                          ? "Not provided"
+                          : "Alternate contact number"
+                      }
+                      value={formData.alternate_contact_number}
+                      onChange={(val) =>
+                        updateField("alternate_contact_number", val)
+                      }
                     />
                   </div>
 
-                  <div>
-                    <label className={labelClass}>Gender *</label>
-                    <select
-                      name="gender"
-                      required
-                      value={formData.gender}
-                      onChange={handleChange}
-                      className={inputClass}
-                    >
-                      <option value="">Select Gender</option>
-                      <option value="Male">Male</option>
-                      <option value="Female">Female</option>
-                      <option value="Other">Other</option>
-                    </select>
-                  </div>
+                  {requiresExistingPatient ? (
+                    <>
+                      {formData.gender && (
+                        <div>
+                          <label className={labelClass}>Gender</label>
+                          <input
+                            name="gender"
+                            type="text"
+                            readOnly
+                            value={formData.gender}
+                            className={`${inputClass} bg-gray-100`}
+                          />
+                        </div>
+                      )}
+                      {formData.date_of_birth && (
+                        <div>
+                          <label className={labelClass}>Date of Birth</label>
+                          <input
+                            name="date_of_birth"
+                            type="text"
+                            readOnly
+                            value={formatDisplayDate(formData.date_of_birth)}
+                            className={`${inputClass} bg-gray-100`}
+                          />
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <div>
+                        <label className={labelClass}>
+                          Gender (M, F, O)
+                        </label>
+                        <div className="grid grid-cols-3 gap-2">
+                          {(
+                            [
+                              { value: "Male", label: "Male (M)" },
+                              { value: "Female", label: "Female (F)" },
+                              { value: "Other", label: "Other (O)" },
+                            ] as const
+                          ).map((g) => {
+                            const selected = formData.gender === g.value;
+                            return (
+                              <button
+                                key={g.value}
+                                type="button"
+                                onClick={() =>
+                                  updateField(
+                                    "gender",
+                                    selected ? "" : g.value
+                                  )
+                                }
+                                className={`rounded-xl border py-3 text-xs font-semibold transition-all cursor-pointer ${
+                                  selected
+                                    ? "border-[#CD9E57] bg-[#CD9E57]/15 text-[#061627] ring-1 ring-[#CD9E57]"
+                                    : "border-gray-300 bg-white text-gray-600 hover:border-gray-400"
+                                }`}
+                              >
+                                {g.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
 
-                  <div>
-                    <label className={labelClass}>Date of Birth</label>
-                    <CustomDatePicker
-                      value={formData.dob}
-                      onChange={(val) => updateField("dob", val)}
-                      placeholder="DD-MM-YYYY"
-                      maxDate={today}
-                      minYear={1920}
-                      maxYear={currentYear}
-                      allowClear
-                    />
-                  </div>
-
-                  <div>
-                    <label className={labelClass}>Age</label>
-                    <input
-                      name="age"
-                      type="number"
-                      readOnly
-                      placeholder="Auto calculated"
-                      value={formData.age}
-                      className={`${inputClass} bg-gray-100`}
-                    />
-                  </div>
+                      <div>
+                        <label className={labelClass}>
+                          Date of Birth (DD-MM-YYYY)
+                        </label>
+                        <CustomDatePicker
+                          value={formData.date_of_birth}
+                          onChange={(val) => updateField("date_of_birth", val)}
+                          placeholder="DD-MM-YYYY"
+                          maxDate={today}
+                          minYear={1920}
+                          maxYear={currentYear}
+                          allowClear
+                        />
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
             )}
 
-            {/* Appointment Information */}
+            {/* Step 4 & 5: Appointment Details */}
             <div>
               <h3 className="mb-5 border-b border-gray-200 pb-3 text-base font-semibold text-[#061627]">
                 Appointment Details
@@ -1287,23 +1335,33 @@ export function AppointmentBookingForm({ content }: { content: string }) {
                   <label className={labelClass}>Preferred Doctor *</label>
 
                   <select
-                    name="doctor"
+                    name="doctor_id"
                     required
-                    value={formData.doctor}
+                    disabled={isLoadingDoctors}
+                    value={formData.doctor_id}
                     onChange={handleChange}
                     className={inputClass}
                   >
-                    <option value="">Select Preferred Doctor</option>
+                    <option value="">
+                      {isLoadingDoctors
+                        ? "Loading doctors..."
+                        : "Select Preferred Doctor"}
+                    </option>
                     {doctors.map((doc) => (
-                      <option key={doc.id} value={doc.name}>
-                        {doc.name} ({doc.role})
+                      <option key={doc.id} value={String(doc.id)}>
+                        {doc.name}
+                        {doc.specialization ? ` (${doc.specialization})` : ""}
                       </option>
                     ))}
                   </select>
                   {activeDoctor && (
                     <div className="mt-2 space-y-0.5 text-xs font-medium text-[#CD9E57]">
-                      <p>Available Days: {activeDoctor.days}</p>
-                      <p>Available Time: {activeDoctor.time}</p>
+                      <p>
+                        Consultation Duration: {activeDoctor.slot_duration} mins
+                      </p>
+                      {allowedDays.size > 0 && (
+                        <p>Clinic Days: {formatAllowedDaysLabel(allowedDays)}</p>
+                      )}
                     </div>
                   )}
                 </div>
@@ -1318,16 +1376,14 @@ export function AppointmentBookingForm({ content }: { content: string }) {
                     minYear={currentYear}
                     maxYear={currentYear + 1}
                     allowedWeekdays={
-                      activeDoctor && allowedDays.size > 0
-                        ? allowedDays
-                        : undefined
+                      allowedDays.size > 0 ? allowedDays : undefined
                     }
                   />
-                  {activeDoctor && allowedDays.size > 0 && (
+                  {allowedDays.size > 0 && (
                     <p className="mt-2 text-xs text-gray-600">
-                      Allowed days:{" "}
+                      Available days:{" "}
                       <span className="font-semibold text-[#061627]">
-                        {formatAllowedDaysLabel(allowedDays, activeDoctor.days)}
+                        {formatAllowedDaysLabel(allowedDays)}
                       </span>
                     </p>
                   )}
@@ -1349,10 +1405,9 @@ export function AppointmentBookingForm({ content }: { content: string }) {
                     </p>
                   ) : !isSelectedDayAllowed ? (
                     <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-                      {activeDoctor.name} does not consult on this day.
-                      Available on{" "}
+                      Clinic is closed on this day. Available days:{" "}
                       <span className="font-semibold">
-                        {formatAllowedDaysLabel(allowedDays, activeDoctor.days)}
+                        {formatAllowedDaysLabel(allowedDays)}
                       </span>
                       .
                     </p>
@@ -1360,45 +1415,38 @@ export function AppointmentBookingForm({ content }: { content: string }) {
                     <p className="text-sm text-gray-500">
                       Checking available time slots...
                     </p>
-                  ) : timeSlots.length === 0 ? (
+                  ) : !isDateAvailable || slots.length === 0 ? (
                     <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-                      No available time slots remaining for this date. Please
-                      select another date.
+                      {slotsMessage ||
+                        "No available time slots remaining for this date. Please select another date."}
                     </p>
                   ) : (
-                    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-                      {timeSlots.map((time) => {
-                        const [hour, minute] = time.split(":").map(Number);
-
-                        const displayTime = new Date(
-                          2000,
-                          0,
-                          1,
-                          hour,
-                          minute
-                        ).toLocaleTimeString("en-US", {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        });
-
-                        const selected = formData.appointment_time === time;
+                    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+                      {slots.map((slot) => {
+                        const selected =
+                          formData.appointment_time === slot.start_time_24;
+                        const disabled = !slot.is_available;
 
                         return (
                           <button
-                            key={time}
+                            key={slot.start_time_24}
                             type="button"
+                            disabled={disabled}
                             onClick={() =>
                               setFormData((prev) => ({
                                 ...prev,
-                                appointment_time: time,
+                                appointment_time: slot.start_time_24,
                               }))
                             }
-                            className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition-all sm:text-sm cursor-pointer ${selected
-                                ? "border-[#CD9E57] bg-[#CD9E57] text-white"
-                                : "border-gray-200 bg-white text-[#061627] hover:border-[#CD9E57] hover:bg-[#CD9E57]/5"
-                              }`}
+                            className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition-all sm:text-sm ${
+                              disabled
+                                ? "cursor-not-allowed border-gray-200 bg-gray-100 text-gray-400 line-through"
+                                : selected
+                                  ? "cursor-pointer border-[#CD9E57] bg-[#CD9E57] text-white"
+                                  : "cursor-pointer border-gray-200 bg-white text-[#061627] hover:border-[#CD9E57] hover:bg-[#CD9E57]/5"
+                            }`}
                           >
-                            {displayTime}
+                            {slot.start_time}
                           </button>
                         );
                       })}
@@ -1408,15 +1456,15 @@ export function AppointmentBookingForm({ content }: { content: string }) {
               </div>
             </div>
 
-            {/* Message */}
+            {/* Notes */}
             <div>
-              <label className={labelClass}>Message</label>
+              <label className={labelClass}>Notes</label>
 
               <textarea
-                name="message"
+                name="notes"
                 rows={4}
-                placeholder="Describe your concerns or any specific requirements..."
-                value={formData.message}
+                placeholder="Describe your symptoms or any specific requirements..."
+                value={formData.notes}
                 onChange={handleChange}
                 className={`${inputClass} resize-none`}
               />
@@ -1431,7 +1479,7 @@ export function AppointmentBookingForm({ content }: { content: string }) {
               )}
               <Button
                 type="submit"
-                disabled={isSubmitting || isLoadingSlots}
+                disabled={isSubmitting || isLoadingSlots || isLoadingDoctors}
                 className="h-12 w-full justify-center text-sm font-semibold sm:w-auto sm:min-w-[220px]"
               >
                 {isSubmitting

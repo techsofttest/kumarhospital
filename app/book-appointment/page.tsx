@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Header } from "@/components/global/header";
 import { Footer } from "@/components/global/footer";
 import { PageHero } from "@/components/global/page-hero";
@@ -17,8 +18,11 @@ interface Dataprops{
   };  
     
 }
-async function getSeo():Promise<Dataprops>{
-const baseurl=process.env.NEXT_PUBLIC_API_URL;
+async function getSeo():Promise<Dataprops | null>{
+const baseurl=process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/,"");
+if(!baseurl){
+  return null;
+}
 const res=await fetch(`${baseurl}/book`,{
   cache:"no-store",
 });
@@ -61,7 +65,15 @@ export default async  function  BookAppointmentPage() {
         backgroundImage={data?.hero.image||"/page-hero/b1.png"}
       />
 
-      <AppointmentBookingForm  content={data?.hero.content||""}/>
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-[1200px] px-5 py-16 text-sm text-gray-500">
+            Loading booking form...
+          </div>
+        }
+      >
+        <AppointmentBookingForm content={data?.hero.content || ""} />
+      </Suspense>
 
       <Footer />
     </main>

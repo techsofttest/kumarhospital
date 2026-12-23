@@ -91,8 +91,11 @@ interface Dataprops{
     icon:string;
   }[];
 }
-async function getSeo():Promise<Dataprops>{
-const baseurl=process.env.NEXT_PUBLIC_API_URL;
+async function getSeo():Promise<Dataprops | null>{
+const baseurl=process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/,"");
+if(!baseurl){
+  return null;
+}
 const res=await fetch(`${baseurl}/index`,{
   cache:"no-store",
 });

@@ -74,7 +74,7 @@ export function ServicesListing({ service ,spec }: { service: ServiceItem[],spec
     <>{/* Category Filter Tabs */}
 <section className="sticky top-[74px] z-30 border-b border-gray-200 bg-[#F4F5F7]/95 py-3.5 sm:py-5 backdrop-blur-md">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-8 md:px-12 lg:px-20 xl:px-24">
-          <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-1 -mx-4 px-4 sm:mx-0 sm:px-0">
+          <div className="flex flex-wrap items-center justify-center gap-2 py-1">
             <button
               type="button"
               onClick={() => setActiveCategory("all")}
@@ -161,17 +161,17 @@ export function ServicesListing({ service ,spec }: { service: ServiceItem[],spec
 
                 {/* Buttons: Contact Us & View Details */}
                 <div className="p-4 pt-0 sm:p-5 sm:pt-0 md:p-6 md:pt-0">
-                  <div className="grid grid-cols-2 gap-2 sm:gap-2.5 md:gap-3 pt-1 sm:pt-2">
+                  <div className="grid grid-cols-2 gap-2 pt-1 sm:pt-2">
                     <Link
                       href="/contact"
-                      className="inline-flex items-center justify-center rounded-xl bg-[#CD9E57] px-2.5 py-2.5 text-xs sm:text-sm font-semibold text-[#061627] shadow-xs transition-all hover:bg-[#B88942] active:scale-[0.98] text-center whitespace-nowrap"
+                      className="inline-flex items-center justify-center rounded-lg bg-[#CD9E57] px-2 py-1.5 text-[11px] sm:text-xs font-semibold text-[#061627] shadow-xs transition-all hover:bg-[#B88942] active:scale-[0.98] text-center whitespace-nowrap"
                     >
                       Contact Us
                     </Link>
 
                     <Link
                       href={`/services/${item.slug}`}
-                      className="inline-flex items-center justify-center rounded-xl border border-gray-300 bg-white px-2.5 py-2.5 text-xs sm:text-sm font-semibold text-[#061627] transition-all hover:bg-gray-100 active:scale-[0.98] text-center whitespace-nowrap"
+                      className="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-[11px] sm:text-xs font-semibold text-[#061627] transition-all hover:bg-gray-100 active:scale-[0.98] text-center whitespace-nowrap"
                     >
                       View Details
                     </Link>

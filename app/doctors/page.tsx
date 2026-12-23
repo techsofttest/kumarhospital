@@ -30,7 +30,7 @@ interface Dataprops{
     qualification:string,
     experience:string,
     role:string,
-    focus:string,
+    focus:string[] | string | null,
     time:string,
     days:string,
     image:string,
@@ -41,8 +41,11 @@ interface Dataprops{
       description:string;
     }[];
 }
-async function getSeo():Promise<Dataprops>{
-const baseurl=process.env.NEXT_PUBLIC_API_URL;
+async function getSeo():Promise<Dataprops | null>{
+const baseurl=process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/,"");
+if(!baseurl){
+  return null;
+}
 const res=await fetch(`${baseurl}/doctor`,{
   cache:"no-store",
 });
@@ -67,14 +70,15 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default async  function DoctorsPage() {
-    let data: Dataprops | null = null;
+export default async function DoctorsPage() {
+  let data: Dataprops | null = null;
 
   try {
     data = await getSeo();
   } catch (error) {
-    console.error("Error fetching homepage data:", error);
+    console.error("Error fetching doctors page CMS data:", error);
   }
+
   return (
     <main className="min-h-screen bg-white text-[#111827]">
       <Header />
