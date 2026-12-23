@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { SectionLabel } from "../ui/section-label";
 import { Button } from "@/components/ui/button";
 import { BrainIcon, BackPainIcon } from "@/components/ui/category-icons";
 
@@ -90,10 +89,8 @@ export function Hero({ hero }: { hero: any[] }) {
 
         {/* Content Below Image */}
         <div className="px-6 py-8">
-          <SectionLabel light>{currentSlide.title}</SectionLabel>
-
           <div
-            className="mt-3 font-[family-name:var(--font-heading)] text-2xl leading-tight font-medium tracking-[-0.03em] text-white sm:text-3xl"
+            className="font-[family-name:var(--font-heading)] text-2xl leading-tight font-medium tracking-[-0.03em] text-white sm:text-3xl"
             dangerouslySetInnerHTML={{ __html: currentSlide.content ?? currentSlide.title ?? "" }}
           />
 
@@ -173,10 +170,6 @@ export function Hero({ hero }: { hero: any[] }) {
             <div className="relative mx-auto flex h-full max-w-[1440px] flex-col justify-end px-10 pb-0 sm:px-14 lg:flex-row lg:items-end lg:justify-between lg:gap-6 lg:px-16 xl:px-24">
               {/* Left text column — wider at 1024px so text doesn't squeeze into a narrow column */}
               <div className="max-w-[560px] pb-10 sm:pb-14 lg:max-w-[520px] xl:max-w-[640px] lg:pb-16">
-                {slide.title && (
-                  <SectionLabel light>{slide.title}</SectionLabel>
-                )}
-
                 <div
                   className="mt-2 [&_h2]:max-w-[520px] xl:[&_h2]:max-w-[620px] [&_h2]:font-[family-name:var(--font-heading)] [&_h2]:text-2xl sm:[&_h2]:text-3xl lg:[&_h2]:text-[34px] xl:[&_h2]:text-5xl [&_h2]:font-medium [&_h2]:leading-[1.15] [&_h2]:tracking-[-0.03em] [&_h2]:text-white [&_p]:mt-3 [&_p]:max-w-[480px] xl:[&_p]:max-w-[560px] [&_p]:text-xs sm:[&_p]:text-sm xl:[&_p]:text-base [&_p]:leading-relaxed [&_p]:text-white/90"
                   dangerouslySetInnerHTML={{ __html: slide.content ?? "" }}

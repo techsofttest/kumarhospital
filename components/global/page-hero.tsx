@@ -1,6 +1,5 @@
 import React from "react";
 import Image from "next/image";
-import { SectionLabel } from "@/components/ui/section-label";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 
 interface PageHeroProps {
@@ -34,11 +33,6 @@ export function PageHero({
 
       <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-6 pt-32 pb-12 sm:px-12 sm:pt-36 sm:pb-16 lg:flex-row lg:items-end lg:justify-between lg:gap-10 lg:px-20 lg:pb-16 xl:px-24">
         <div>
-          {label && (
-            <ScrollReveal direction="up" distance={15} duration={500}>
-              <SectionLabel light>{label}</SectionLabel>
-            </ScrollReveal>
-          )}
           {title && (
             <div className="max-w-[640px]">
               <ScrollReveal direction="up" distance={20} duration={650}>
